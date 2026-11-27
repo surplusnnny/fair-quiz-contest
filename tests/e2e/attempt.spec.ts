@@ -1,0 +1,101 @@
+// 생성: 2026-11-27 16:05 KST
+// Task 9: 응시 화면(공고 2.6.6, DESIGN 7.3). 응시 시작 → 답 고르기 → 제출, 새로 고침하면 같은 응시를 이어 풂
+import { test, expect, type Page } from '@playwright/test';
+import { admin, asGrader, shiftContest } from '../db/helpers';
+
+const made: string[] = [];
+test.afterAll(async () => {
+  if (made.length) await admin().from('qz_contests').delete().in('id', made);
+});
+
+/** 승인 문항 5개, 진행 중인 대회(setter1) */
+async function runningContest(): Promise<string> {
+  const c = await asGrader('setter1');
+  const at = (s: number) => new Date(Date.now() + s * 1000).toISOString();
+  const { data: id, error } = await c.rpc('qz_create_contest', {
+    p_title: `[시험] 응시 화면 ${Date.now()}`,
+    p_starts_at: at(3600),
+    p_ends_at: at(4200),
+  });
+  if (error) throw new Error(error.message);
+  made.push(id as string);
+  await c.rpc('qz_save_source', { p_contest_id: id, p_text: '서울은 대한민국의 수도이다.' });
+  for (let i = 1; i <= 5; i++) {
+    const q = await c.rpc('qz_save_question', {
+      p_contest_id: id,
+      p_body: `문항 ${i}: 대한민국의 수도는?`,
+      p_choices: [`서울${i}`, `부산${i}`, `대구${i}`, `광주${i}`],
+      p_correct: 1,
+      p_criterion: '',
+      p_evidence: '서울은 대한민국의 수도이다.',
+      p_evidence_source: '교과서',
+    });
+    await c.rpc('qz_approve_question', { p_id: q.data });
+  }
+  await shiftContest(id as string, -10, 600);
+  return id as string;
+}
+
+async function loginPlayer1(page: Page) {
+  await page.goto('/login');
+  await page.getByTestId('login-email').fill(process.env.GRADER_PLAYER1_EMAIL ?? '');
+  await page.getByTestId('login-password').fill(process.env.GRADER_PLAYER1_PASSWORD ?? '');
+  await page.getByTestId('login-submit').click();
+  await expect(page.getByTestId('logout')).toBeVisible();
+}
+
+test('full attempt flow', async ({ page }) => {
+  const id = await runningContest();
+  await loginPlayer1(page);
+  await page.goto(`/contests/${id}`);
+  await page.getByTestId('start-attempt').click();
+  await expect(page).toHaveURL(new RegExp(`/contests/${id}/attempt$`));
+
+  const questions = page.getByTestId('attempt-question');
+  await expect(questions).toHaveCount(5);
+  for (let i = 0; i < 5; i++) {
+    const choices = questions.nth(i).getByTestId('answer-choice');
+    await expect(choices).toHaveCount(4);
+    // 「서울」로 시작하는 선택지(정답)를 고름
+    const right = choices.filter({ hasText: /^서울/ });
+    await right.click();
+    await expect(right).toHaveAttribute('aria-pressed', 'true');
+  }
+  await page.getByTestId('submit-answers').click();
+  await expect(page.getByTestId('result')).toHaveText(/^제출/);
+  await expect(page.getByTestId('result')).toContainText('5');
+  await expect(page.getByTestId('my-answers-link')).toBeVisible();
+
+  // 대회 화면에는 start-attempt가 없고 내 답안 링크가 있음
+  await page.goto(`/contests/${id}`);
+  await expect(page.getByTestId('start-attempt')).toHaveCount(0);
+  await expect(page.getByTestId('my-answers-link')).toBeVisible();
+});
+
+test('refresh resumes same attempt', async ({ page }) => {
+  const id = await runningContest();
+  await loginPlayer1(page);
+  await page.goto(`/contests/${id}`);
+  await page.getByTestId('start-attempt').click();
+  await expect(page.getByTestId('attempt-question')).toHaveCount(5);
+
+  const order = async () => page.getByTestId('attempt-question').allInnerTexts();
+  const before = await order();
+  const pick = page.getByTestId('attempt-question').first().getByTestId('answer-choice').nth(2);
+  await pick.click();
+  await expect(pick).toHaveAttribute('aria-pressed', 'true');
+
+  await page.reload();
+  await expect(page.getByTestId('attempt-question')).toHaveCount(5);
+  expect(await order()).toEqual(before);
+  await expect(
+    page.getByTestId('attempt-question').first().getByTestId('answer-choice').nth(2),
+  ).toHaveAttribute('aria-pressed', 'true');
+
+  // 대회 화면으로 다시 들어오면 start-attempt 대신 「이어 풀기」
+  await page.goto(`/contests/${id}`);
+  await expect(page.getByTestId('start-attempt')).toHaveCount(0);
+  await page.getByRole('link', { name: '이어 풀기' }).click();
+  await expect(page).toHaveURL(new RegExp(`/contests/${id}/attempt$`));
+  expect(await order()).toEqual(before);
+});
