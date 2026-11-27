@@ -1,7 +1,7 @@
 -- 생성: 2026-11-27 18:38 KST
 -- 공정한 온라인 퀴즈 대회: 마감 판의 DB 정의(공고 2.7.2)
 -- 2026-11-27에 Supabase MCP의 읽기 전용 SQL(pg_catalog, pg_get_functiondef, pg_policies, role_table_grants)로
--- 실제 DB에서 뽑은 정의를 실행 순서(외래 키 순서)대로 모음. supabase/migrations/0001~0010을 차례로 적용한 결과와 같음
+-- 실제 DB에서 뽑은 정의를 실행 순서(외래 키 순서)대로 모음. supabase/migrations/0001~0011을 차례로 적용한 결과와 같음
 -- 대상: public 스키마의 qz_ 표 7개와 함수, private 스키마의 qz_ 표 1개와 도우미 함수
 -- 참고: Before User Created 훅(public.qz_before_user_created)은 Supabase 대시보드 Authentication → Hooks에서 켬
 
@@ -159,6 +159,7 @@ revoke all on table public.qz_profiles, public.qz_contests, public.qz_contest_so
                     public.qz_attempts, public.qz_responses, public.qz_ai_logs
   from public, anon, authenticated;
 revoke all on table private.qz_signup_allowlist from public, anon, authenticated;
+alter table private.qz_signup_allowlist enable row level security;   -- 0011
 
 grant select on table public.qz_ai_logs to authenticated;
 grant select on table public.qz_attempts to authenticated;
@@ -185,6 +186,8 @@ create policy qz_profiles_select_own on public.qz_profiles as permissive for sel
 create policy qz_questions_select_setter on public.qz_questions as permissive for select to authenticated
   using ((exists ( select 1 from public.qz_contests c
                     where ((c.id = qz_questions.contest_id) and (c.setter_id = ( select auth.uid() as uid))))));
+create policy qz_signup_allowlist_select_auth_admin on private.qz_signup_allowlist as permissive for select to supabase_auth_admin
+  using (true);   -- 0011: 가입 제한 훅만 읽음
 create policy qz_responses_select_own on public.qz_responses as permissive for select to authenticated
   using ((exists ( select 1 from public.qz_attempts a
                     where ((a.id = qz_responses.attempt_id) and (a.player_id = ( select auth.uid() as uid))))));
