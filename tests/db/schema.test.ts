@@ -1,7 +1,7 @@
 // 생성: 2026-11-27 13:50 KST
 // Task 4: 표, 제약, RLS, 테이블 권한(DESIGN 4.1, 5.1, 5.2절)
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { anon, admin } from './helpers';
+import { anon, admin, graderId } from './helpers';
 
 const ZERO = '00000000-0000-0000-0000-000000000000';
 
@@ -64,38 +64,32 @@ describe('qz_norm is not callable via rpc', () => {
 });
 
 describe('contest duration check', () => {
+  // 출제자는 채점용 계정 setter1(Task 5에서 생김). 이 시험이 만든 대회만 지움
   let userId = '';
+  const made: string[] = [];
 
   beforeAll(async () => {
-    const a = admin();
-    const { data, error } = await a.auth.admin.createUser({
-      email: `qz-schema-test-${Date.now()}@example.com`,
-      password: crypto.randomUUID(),
-      email_confirm: true,
-    });
-    if (error) throw new Error(`시험용 사용자 생성 실패: ${error.message}`);
-    userId = data.user.id;
-    const p = await a.from('qz_profiles').insert({ user_id: userId, display_name: '시험 출제자', role: 'setter' });
-    if (p.error) throw new Error(`시험용 프로필 생성 실패: ${p.error.message}`);
+    userId = await graderId('setter1');
   });
 
   afterAll(async () => {
-    if (!userId) return;
-    const a = admin();
-    await a.from('qz_contests').delete().eq('setter_id', userId);
-    await a.auth.admin.deleteUser(userId);
+    if (made.length) await admin().from('qz_contests').delete().in('id', made);
   });
 
   const start = Date.now() + 24 * 3600_000;
-  const insert = (sec: number) =>
-    admin()
+  const insert = async (sec: number) => {
+    const r = await admin()
       .from('qz_contests')
       .insert({
         setter_id: userId,
-        title: `길이 ${sec}초`,
+        title: `[시험] 길이 ${sec}초`,
         starts_at: new Date(start).toISOString(),
         ends_at: new Date(start + sec * 1000).toISOString(),
-      });
+      })
+      .select('id');
+    for (const row of r.data ?? []) made.push(row.id as string);
+    return r;
+  };
 
   it('5분 59초는 제약 위반', async () => {
     const { error } = await insert(5 * 60 + 59);
