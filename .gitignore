@@ -1,0 +1,45 @@
+# 생성: 2026-11-27 11:38 KST
+
+# ── 참고 자료(저장소에 넣지 않음: 마감 뒤 저장소가 공개되므로) ──
+# 강의 노트 원문(교수 연락처 등 개인정보 포함)
+docs/course-notes/
+# 과제 준비용 분석 메모
+docs/강의노트_분석.md
+docs/기말과제_공고_분석.md
+
+# ── 비밀 값(공고 3.2절 3번: 키·DB 비밀번호를 올리면 총점 -5) ──
+.env
+.env.*
+!.env.example
+
+# ── 제출물·대화 기록(공고 4.1절 6번: 대화 기록은 커밋하지 않음) ──
+*.zip
+session-export-*
+
+# ── Node.js / Next.js / Vercel ──
+node_modules/
+.next/
+out/
+build/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ── Playwright ──
+test-results/
+playwright-report/
+playwright/.cache/
+
+# ── OS·편집기 ──
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# ── 클로드 개인 설정(공유용 .claude/agents, skills, commands는 커밋함) ──
+.claude/settings.local.json
