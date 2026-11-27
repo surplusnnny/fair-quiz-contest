@@ -95,7 +95,7 @@ test('출제자 화면', async ({ page }) => {
   await login(page, 'SETTER1');
   await check(page, '출제자 /', ['contest-new', 'contest-link', 'logout']);
   await page.goto('/contests/new');
-  await check(page, '/contests/new', ['contest-title', 'contest-starts', 'contest-ends', 'contest-save']);
+  await check(page, '/contests/new', ['contest-title', 'contest-starts', 'contest-ends', 'contest-save', 'source-text']);
   await page.goto(`/contests/${A}`);
   await check(page, '출제자 대회 화면', [
     'source-text', 'source-save', 'ai-draft', 'question-body', 'question-choice-1', 'question-choice-2',

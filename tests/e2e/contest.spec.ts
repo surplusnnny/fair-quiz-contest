@@ -68,6 +68,23 @@ test('anon sees contest-link with the title on the home page', async ({ page }) 
   await expect(page.getByTestId('leaderboard-link')).toBeVisible();
 });
 
+test('source-text on the new contest form is saved with the contest', async ({ page }) => {
+  // 공고 2.6.4: 자료가 대회 개최와 함께 저장될 수도 있음. 개최 화면의 자료 칸도 받음
+  const day = tomorrowKst();
+  const title = `[시험] 개최 자료 ${Date.now()}`;
+  const source = '서울은 대한민국의 수도이다.\n한강은 서울을 가로질러 흐른다.';
+  titles.push(title);
+  await loginAs(page, 'SETTER1');
+  await page.goto('/contests/new');
+  await page.getByTestId('contest-title').fill(title);
+  await page.getByTestId('contest-starts').fill(`${day}T09:00`);
+  await page.getByTestId('contest-ends').fill(`${day}T10:00`);
+  await page.getByTestId('source-text').fill(source);
+  await page.getByTestId('contest-save').click();
+  await expect(page).toHaveURL(/\/contests\/[0-9a-f-]{36}$/);
+  await expect(page.getByTestId('source-text')).toHaveValue(source);
+});
+
 test('home lists the newest contest first', async ({ page }) => {
   // 나중에 만든 대회가 시작은 더 이르더라도 목록 위에 옴(먼 미래 대회가 새 대회를 밀어내지 않게)
   const day = tomorrowKst();
