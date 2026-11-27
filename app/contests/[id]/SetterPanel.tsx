@@ -5,7 +5,23 @@
 import Link from 'next/link';
 import { useState, useTransition } from 'react';
 import ResultBox from '@/components/ResultBox';
-import { aiDraft, approveQuestion, deleteQuestion, saveQuestion, saveSource } from './questions/actions';
+import { useRouter } from 'next/navigation';
+import { approveQuestion, deleteQuestion, saveQuestion, saveSource } from './questions/actions';
+
+/** AI 초안은 시간이 오래 걸릴 수 있어 Route Handler(maxDuration 90초)로 부름 */
+async function aiDraft(contestId: string, sourceText: string): Promise<string> {
+  try {
+    const res = await fetch('/api/ai-draft', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contestId, sourceText }),
+    });
+    const json = (await res.json()) as { message?: string };
+    return json.message ?? '실패: AI 초안을 만들지 못했습니다. 아래 칸에 문항을 직접 넣어 주세요.';
+  } catch {
+    return '실패: AI 초안을 만들지 못했습니다. 아래 칸에 문항을 직접 넣어 주세요.';
+  }
+}
 
 export type SetterQuestion = {
   id: string;
@@ -56,6 +72,7 @@ export default function SetterPanel({
   const [message, setMessage] = useState<string>();
   const [sourceText, setSourceText] = useState(source);
   const [pending, startTransition] = useTransition();
+  const router = useRouter();
   const drafts = questions.filter((q) => !q.approved);
   const approved = questions.filter((q) => q.approved);
 
@@ -103,9 +120,15 @@ export default function SetterPanel({
                 type="button"
                 disabled={pending}
                 className={btn}
-                onClick={() => run(() => aiDraft(contestId, sourceText))}
+                onClick={() =>
+                  run(async () => {
+                    const m = await aiDraft(contestId, sourceText);
+                    router.refresh(); // 새 초안 목록을 다시 그림
+                    return m;
+                  })
+                }
               >
-                AI로 초안 만들기
+                {pending ? '처리 중…' : 'AI로 초안 만들기'}
               </button>
             </div>
           </div>

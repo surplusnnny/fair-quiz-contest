@@ -53,8 +53,3 @@ export async function deleteQuestion(contestId: string, questionId: string): Pro
   revalidatePath(path(contestId));
   return '삭제됨: 문항을 지웠습니다';
 }
-
-/** AI 초안은 Task 11에서 구현함. 그 전에는 손으로 넣는 칸을 안내함(공고 2.5-2) */
-export async function aiDraft(_contestId: string, _sourceText: string): Promise<string> {
-  return '실패: AI 초안 기능을 아직 준비 중입니다. 아래 칸에 문항을 직접 넣어 주세요';
-}
