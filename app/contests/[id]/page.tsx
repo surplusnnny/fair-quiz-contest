@@ -4,19 +4,34 @@ import Link from 'next/link';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { formatKst } from '@/lib/time';
 import { STATUS_LABEL, type ContestInfo } from '@/lib/contest';
+import SetterPanel, { type SetterQuestion } from './SetterPanel';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function ContestPage({ params }: PageProps<'/contests/[id]'>) {
   const { id } = await params;
   let info: ContestInfo | null = null;
+  const sb = await createServerSupabase();
   if (UUID_RE.test(id)) {
-    const sb = await createServerSupabase();
     const { data } = await sb.rpc('qz_contest_info', { p_contest_id: id });
     info = (data as ContestInfo | null) ?? null;
   }
   if (!info) {
     return <p className="text-zinc-600">대회를 찾을 수 없습니다.</p>;
+  }
+
+  // 출제자 본인에게만 자료와 문항을 읽어 옴(RLS도 출제자에게만 행을 줌)
+  let setter: { source: string; questions: SetterQuestion[] } | null = null;
+  if (info.is_setter) {
+    const [{ data: src }, { data: qs }] = await Promise.all([
+      sb.from('qz_contest_sources').select('source_text').eq('contest_id', id).maybeSingle(),
+      sb
+        .from('qz_questions')
+        .select('id, body, choices, correct_choice, approved, criterion, evidence, evidence_source, origin')
+        .eq('contest_id', id)
+        .order('created_at', { ascending: true }),
+    ]);
+    setter = { source: src?.source_text ?? '', questions: (qs as SetterQuestion[] | null) ?? [] };
   }
 
   return (
@@ -38,6 +53,14 @@ export default async function ContestPage({ params }: PageProps<'/contests/[id]'
       <Link data-testid="leaderboard-link" href={`/contests/${info.id}/leaderboard`} className="underline">
         순위표
       </Link>
+      {setter && (
+        <SetterPanel
+          contestId={info.id}
+          started={info.status !== 'before'}
+          source={setter.source}
+          questions={setter.questions}
+        />
+      )}
     </section>
   );
 }
