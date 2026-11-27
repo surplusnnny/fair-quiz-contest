@@ -1,0 +1,85 @@
+// 생성: 2026-11-27 14:50 KST
+// Task 7: 대회 개최(KST 시각 입력)와 첫 화면 대회 목록(공고 2.6.1, 2.6.3, 2.6.10)
+import { test, expect, type Page } from '@playwright/test';
+import { admin } from '../db/helpers';
+
+const titles: string[] = [];
+
+test.afterAll(async () => {
+  if (titles.length) await admin().from('qz_contests').delete().in('title', titles);
+});
+
+async function loginAs(page: Page, who: 'SETTER1' | 'PLAYER1') {
+  await page.goto('/login');
+  await page.getByTestId('login-email').fill(process.env[`GRADER_${who}_EMAIL`] ?? '');
+  await page.getByTestId('login-password').fill(process.env[`GRADER_${who}_PASSWORD`] ?? '');
+  await page.getByTestId('login-submit').click();
+  await expect(page.getByTestId('logout')).toBeVisible();
+}
+
+// 내일(KST) 날짜 'YYYY-MM-DD'
+function tomorrowKst(): string {
+  const d = new Date(Date.now() + 9 * 3600_000 + 24 * 3600_000);
+  return d.toISOString().slice(0, 10);
+}
+
+test('setter creates contest with KST times', async ({ page }) => {
+  const day = tomorrowKst();
+  const title = `[시험] KST ${Date.now()}`;
+  titles.push(title);
+
+  await loginAs(page, 'SETTER1');
+  await page.getByTestId('contest-new').click();
+  await page.getByTestId('contest-title').fill(title);
+  await page.getByTestId('contest-starts').fill(`${day}T09:00`);
+  await page.getByTestId('contest-ends').fill(`${day}T10:00`);
+  await page.getByTestId('contest-save').click();
+
+  await expect(page).toHaveURL(/\/contests\/[0-9a-f-]{36}$/);
+  // 제목은 h1에 있고, Next의 경로 안내(route announcer)에도 같은 글자가 들어가므로 제목 요소로 찾음
+  await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  await expect(page.getByText(`${day} 09:00`)).toBeVisible();
+  await expect(page.getByText(`${day} 10:00`)).toBeVisible();
+  await expect(page.getByTestId('leaderboard-link')).toBeVisible();
+
+  // 저장된 값이 정확히 KST 09:00(= UTC 00:00)인지 DB에서 확인
+  const { data } = await admin().from('qz_contests').select('starts_at').eq('title', title).single();
+  expect(new Date(data!.starts_at).toISOString()).toBe(`${day}T00:00:00.000Z`);
+});
+
+test('anon sees contest-link with the title on the home page', async ({ page }) => {
+  const day = tomorrowKst();
+  const title = `[시험] 목록 ${Date.now()}`;
+  titles.push(title);
+  await loginAs(page, 'SETTER1');
+  await page.getByTestId('contest-new').click();
+  await page.getByTestId('contest-title').fill(title);
+  await page.getByTestId('contest-starts').fill(`${day}T11:00`);
+  await page.getByTestId('contest-ends').fill(`${day}T12:00`);
+  await page.getByTestId('contest-save').click();
+  await expect(page).toHaveURL(/\/contests\/[0-9a-f-]{36}$/);
+  await page.getByTestId('logout').click();
+
+  await page.goto('/');
+  const link = page.getByTestId('contest-link').filter({ hasText: title });
+  await expect(link).toHaveCount(1);
+  await link.click();
+  await expect(page).toHaveURL(/\/contests\/[0-9a-f-]{36}$/);
+  await expect(page.getByTestId('leaderboard-link')).toBeVisible();
+});
+
+test('past start time shows 막힘', async ({ page }) => {
+  await loginAs(page, 'SETTER1');
+  await page.goto('/contests/new');
+  await page.getByTestId('contest-title').fill('[시험] 과거');
+  await page.getByTestId('contest-starts').fill('2020-01-01T09:00');
+  await page.getByTestId('contest-ends').fill('2020-01-01T10:00');
+  await page.getByTestId('contest-save').click();
+  await expect(page.getByTestId('result')).toHaveText(/^막힘/);
+});
+
+test('player has no contest-new', async ({ page }) => {
+  await loginAs(page, 'PLAYER1');
+  await page.goto('/');
+  await expect(page.getByTestId('contest-new')).toHaveCount(0);
+});

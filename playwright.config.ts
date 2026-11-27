@@ -18,5 +18,12 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: process.env.BASE_URL
     ? undefined
-    : { command: 'npm run dev', url: baseURL, reuseExistingServer: true, timeout: 120_000 },
+    : {
+        command: 'npm run dev',
+        url: baseURL,
+        reuseExistingServer: true,
+        timeout: 120_000,
+        // Vercel 서버처럼 UTC로 띄워도 시각 칸이 KST로 해석되는지 봄(공고 2.6.10)
+        env: { TZ: 'UTC' },
+      },
 });
