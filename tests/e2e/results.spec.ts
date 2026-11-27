@@ -100,6 +100,41 @@ test('leave counted once per departure', async ({ page }) => {
   await expect(page.getByTestId('leave-count')).toHaveText('2');
 });
 
+test('reloading the attempt page is not counted as leaving', async ({ page }) => {
+  // 공고 2.2-8의 이탈은 다른 탭이나 창으로 옮겨 가는 것. 새로 고침(문서 언로드)은 세지 않음
+  const { id } = await runningContest();
+  await login(page, 'PLAYER1');
+  await page.goto(`/contests/${id}`);
+  await page.getByTestId('start-attempt').click();
+  await expect(page.getByTestId('attempt-question')).toHaveCount(5);
+  for (let i = 0; i < 2; i++) {
+    await page.reload();
+    await expect(page.getByTestId('attempt-question')).toHaveCount(5);
+  }
+  await page.waitForTimeout(1500); // 언로드 중 보낸 요청이 있었다면 처리될 시간
+  const { data } = await admin().from('qz_attempts').select('leave_count').eq('contest_id', id).single();
+  expect(data?.leave_count).toBe(0);
+  await expect(page.getByText('응시 화면을 0번 벗어났습니다.', { exact: false })).toBeVisible();
+});
+
+test('hidden after pagehide (unload order) is not counted as leaving', async ({ page }) => {
+  // 새로 고침·다른 주소로 이동할 때 브라우저는 pagehide → visibilitychange(hidden) 순서로 이벤트를 보냄.
+  // 헤드리스 시험은 실제 언로드 중 요청이 서버에 닿는지 재현하지 못하므로, 같은 순서의 이벤트를 보내 확인함
+  const { id } = await runningContest();
+  await login(page, 'PLAYER1');
+  await page.goto(`/contests/${id}`);
+  await page.getByTestId('start-attempt').click();
+  await expect(page.getByTestId('attempt-question')).toHaveCount(5);
+  await page.evaluate(() => {
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false }));
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.waitForTimeout(1500);
+  const { data } = await admin().from('qz_attempts').select('leave_count').eq('contest_id', id).single();
+  expect(data?.leave_count).toBe(0);
+});
+
 test('outsider reaches leaderboard from home', async ({ page }) => {
   const { id, title } = await runningContest();
   await attemptAndSubmit('player1', id, 4);
