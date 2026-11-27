@@ -43,3 +43,9 @@ desktop.ini
 
 # ── 클로드 개인 설정(공유용 .claude/agents, skills, commands는 커밋함) ──
 .claude/settings.local.json
+
+# ── create-next-app 기본값에서 가져옴 ──
+/coverage
+/.pnp
+.pnp.*
+*.pem
