@@ -1,13 +1,39 @@
 // 생성: 2026-11-27 14:16 KST
 'use client';
-import { useActionState, useState } from 'react';
+import { useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import ResultBox from '@/components/ResultBox';
 import { createBrowserSupabase } from '@/lib/supabase/browser';
-import { loginAction } from './actions';
 
 export default function LoginForm() {
-  const [message, action, pending] = useActionState(loginAction, undefined);
+  const [message, setMessage] = useState<string>();
+  const [pending, setPending] = useState(false);
   const [githubMessage, setGithubMessage] = useState<string>();
+  const router = useRouter();
+
+  // 비밀번호 로그인은 브라우저에서 바로 Supabase Auth로 보냄. 서버(Vercel)를 거치면 모든 로그인이
+  // 서버 IP 하나에서 온 것으로 세어져 Auth의 IP당 속도 제한을 함께 쓰게 됨(보안 검토 M3)
+  async function login(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const email = String(fd.get('email') ?? '').trim();
+    const password = String(fd.get('password') ?? '');
+    if (!email || !password) {
+      setMessage('막힘: 이메일과 비밀번호를 넣어야 함');
+      return;
+    }
+    setPending(true);
+    const { error } = await createBrowserSupabase().auth.signInWithPassword({ email, password });
+    if (error) {
+      // 없는 계정인지 비밀번호가 틀렸는지 구별해 알려 주지 않음
+      setMessage('막힘: 이메일이나 비밀번호가 맞지 않음');
+      setPending(false);
+      return;
+    }
+    // 세션 쿠키로 서버 화면(머리말 포함)을 새로 그림
+    router.replace('/');
+    router.refresh();
+  }
 
   async function github() {
     const { error } = await createBrowserSupabase().auth.signInWithOAuth({
@@ -20,7 +46,7 @@ export default function LoginForm() {
 
   return (
     <div className="space-y-6">
-      <form action={action} className="space-y-3">
+      <form onSubmit={login} className="space-y-3">
         <label className="block">
           <span className="text-sm">이메일</span>
           <input

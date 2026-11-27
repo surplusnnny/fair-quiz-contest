@@ -107,8 +107,13 @@ export default function AttemptClient({ data }: { data: AttemptData }) {
         </p>
       )}
 
-      {leaveCount > 0 && (
-        <p className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm">
+      {/* 벗어난 횟수는 0번이어도 보임(공고 2.2-8) */}
+      {!submitted && (
+        <p
+          className={`rounded border px-3 py-2 text-sm ${
+            leaveCount > 0 ? 'border-amber-300 bg-amber-50' : 'border-zinc-200 bg-zinc-50'
+          }`}
+        >
           응시 화면을 {leaveCount}번 벗어났습니다. 이 횟수는 출제자에게 보입니다.
         </p>
       )}

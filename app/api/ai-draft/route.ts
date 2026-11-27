@@ -5,10 +5,9 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { toBlocked } from '@/lib/result';
 import { generateDrafts, type Try } from '@/lib/ai/openrouter';
+import { AI_FAIL as FAIL, aiBeginMessage } from '@/lib/ai/messages';
 
 export const maxDuration = 90;
-
-const FAIL = '실패: AI 초안을 만들지 못했습니다. 아래 칸에 문항을 직접 넣어 주세요.';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const reply = (message: string) => NextResponse.json({ message });
@@ -37,7 +36,8 @@ export async function POST(request: NextRequest) {
   }
   // 2. 권한·시작 전·호출 한도
   const begin = await sb.rpc('qz_ai_begin', { p_contest_id: contestId });
-  if (begin.error || typeof begin.data !== 'string') return reply(toBlocked(begin.error));
+  // 호출 한도에 걸린 것은 「실패」와 손 입력 안내, 권한·시작 뒤는 「막힘」
+  if (begin.error || typeof begin.data !== 'string') return reply(aiBeginMessage(begin.error));
   const logId = begin.data;
 
   const t0 = Date.now();

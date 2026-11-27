@@ -8,7 +8,8 @@ export default async function Home() {
   const sb = await createServerSupabase();
   const [profile, { data: contests }] = await Promise.all([
     getProfile(),
-    sb.from('qz_contests').select('id, title, starts_at, ends_at').order('starts_at', { ascending: false }).limit(200),
+    // 만든 순서(새것 먼저)로 보임: 먼 미래에 시작하는 대회가 많아도 새로 연 대회가 밀려나지 않음
+    sb.from('qz_contests').select('id, title, starts_at, ends_at').order('created_at', { ascending: false }).limit(200),
   ]);
 
   return (

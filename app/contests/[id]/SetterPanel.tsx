@@ -133,6 +133,9 @@ export default function SetterPanel({
             </div>
           </div>
 
+          {/* 결과 안내는 문항 양식 바로 위에 둠(「아래 칸에 직접 넣어 주세요」가 양식을 가리키게) */}
+          <ResultBox message={message} />
+
           <form
             onSubmit={(e) => {
               // 막힘이면 넣은 값을 그대로 두고, 저장되었을 때만 칸을 비움
@@ -186,7 +189,7 @@ export default function SetterPanel({
         </>
       )}
 
-      <ResultBox message={message} />
+      {started && <ResultBox message={message} />}
 
       <div className="space-y-2">
         <h3 className="font-semibold">초안 {drafts.length}개</h3>
