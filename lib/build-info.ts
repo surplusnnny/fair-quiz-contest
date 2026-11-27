@@ -7,5 +7,5 @@ export function buildSha(): string {
   return sha ? sha.slice(0, 7) : 'local';
 }
 
-/** 제출자 학번 끝 4자리와 이름(공고 2.6.9). 학번은 사용자에게 받아 채움 */
-export const SUBMITTER = '0000 박신우';
+/** 제출자 학번 끝 4자리와 이름(공고 2.6.9) */
+export const SUBMITTER = '1296 박신우';
