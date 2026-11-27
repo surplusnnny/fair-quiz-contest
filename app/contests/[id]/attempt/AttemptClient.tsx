@@ -42,9 +42,12 @@ export default function AttemptClient({ data }: { data: AttemptData }) {
   useEffect(() => {
     submittedRef.current = submitted;
   }, [submitted]);
+  // 새로 고침·다른 주소로 이동하는 중(beforeunload/pagehide 뒤)에 오는 hidden·blur는 이탈이 아님.
+  // 뒤로 가기 캐시에서 되살아나면(pageshow) 다시 셈
+  const unloading = useRef(false);
   useEffect(() => {
     const goAway = () => {
-      if (away.current || submittedRef.current) return;
+      if (away.current || submittedRef.current || unloading.current) return;
       away.current = true;
       recordLeave(data.id).then((n) => {
         if (n !== null) setLeaveCount(n);
@@ -54,13 +57,26 @@ export default function AttemptClient({ data }: { data: AttemptData }) {
       away.current = false;
     };
     const onVisibility = () => (document.visibilityState === 'hidden' ? goAway() : back());
+    const onUnload = () => {
+      unloading.current = true;
+    };
+    const onShow = () => {
+      unloading.current = false;
+      away.current = false;
+    };
     window.addEventListener('blur', goAway);
     window.addEventListener('focus', back);
     document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('beforeunload', onUnload);
+    window.addEventListener('pagehide', onUnload);
+    window.addEventListener('pageshow', onShow);
     return () => {
       window.removeEventListener('blur', goAway);
       window.removeEventListener('focus', back);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('beforeunload', onUnload);
+      window.removeEventListener('pagehide', onUnload);
+      window.removeEventListener('pageshow', onShow);
     };
   }, [data.id]);
 
