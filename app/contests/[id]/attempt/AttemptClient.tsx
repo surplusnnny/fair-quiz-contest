@@ -67,16 +67,25 @@ export default function AttemptClient({ data }: { data: AttemptData }) {
   const remain = Math.max(0, Math.ceil((deadline - now) / 1000));
   const over = deadline - now <= 0;
 
+  // 고른 답은 서버에 저장된 뒤에만 「골라짐」(aria-pressed)으로 보임.
+  // 저장 중에는 따로 표시해, 저장 전에 새로 고쳐 답을 잃는 일이 없게 함(Review Focus 3)
+  const [saving, setSaving] = useState<Record<string, number>>({});
+  const latest = useRef<Record<string, number>>({});
+
   function choose(questionId: string, pos: number) {
     if (submitted) return;
-    const prev = answers[questionId] ?? null;
-    setAnswers((a) => ({ ...a, [questionId]: pos }));
+    latest.current[questionId] = pos;
+    setSaving((s) => ({ ...s, [questionId]: pos }));
     startTransition(async () => {
       const err = await saveAnswer(data.id, questionId, pos);
-      if (err) {
-        setAnswers((a) => ({ ...a, [questionId]: prev }));
-        setMessage(err);
-      }
+      if (latest.current[questionId] !== pos) return; // 더 나중에 고른 답이 있음
+      setSaving((s) => {
+        const next = { ...s };
+        delete next[questionId];
+        return next;
+      });
+      if (err) setMessage(err);
+      else setAnswers((a) => ({ ...a, [questionId]: pos }));
     });
   }
 
@@ -114,19 +123,22 @@ export default function AttemptClient({ data }: { data: AttemptData }) {
               {q.choices.map((c, k) => {
                 const pos = k + 1;
                 const on = answers[q.question_id] === pos;
+                const busy = saving[q.question_id] === pos;
                 return (
                   <button
                     key={pos}
                     data-testid="answer-choice"
                     type="button"
                     aria-pressed={on}
+                    aria-busy={busy}
                     disabled={submitted}
                     onClick={() => choose(q.question_id, pos)}
                     className={`rounded border px-3 py-1.5 text-left ${
-                      on ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-300'
+                      on ? 'border-zinc-900 bg-zinc-900 text-white' : busy ? 'border-dashed border-zinc-900' : 'border-zinc-300'
                     } disabled:opacity-70`}
                   >
                     {c}
+                    {busy && <span className="ml-2 text-xs text-zinc-500">저장 중…</span>}
                   </button>
                 );
               })}
