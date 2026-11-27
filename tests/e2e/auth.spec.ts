@@ -1,0 +1,43 @@
+// 생성: 2026-11-27 14:10 KST
+// Task 6: 로그인(이메일, 깃허브), 로그아웃, 콜백의 열린 리디렉션 방지(공고 2.6.2, DESIGN 3.1)
+import { test, expect, type Page } from '@playwright/test';
+
+const email = process.env.GRADER_SETTER1_EMAIL ?? '';
+const password = process.env.GRADER_SETTER1_PASSWORD ?? '';
+
+async function login(page: Page, pw = password) {
+  await page.goto('/login');
+  await page.getByTestId('login-email').fill(email);
+  await page.getByTestId('login-password').fill(pw);
+  await page.getByTestId('login-submit').click();
+}
+
+test('email login shows display name and logout', async ({ page }) => {
+  await login(page);
+  await expect(page).toHaveURL((u) => u.pathname === '/');
+  await expect(page.getByText('출제자1')).toBeVisible();
+  await expect(page.getByTestId('logout')).toBeVisible();
+});
+
+test('wrong password shows 막힘', async ({ page }) => {
+  await login(page, `wrong-${Date.now()}`);
+  await expect(page.getByTestId('result')).toHaveText(/^막힘/);
+});
+
+test('github button goes to github', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByTestId('login-github').click();
+  await page.waitForURL((u) => u.hostname === 'github.com', { timeout: 20_000 });
+});
+
+test('logout returns to anonymous', async ({ page }) => {
+  await login(page);
+  await page.getByTestId('logout').click();
+  await expect(page.locator('a[href="/login"]').first()).toBeVisible();
+  await expect(page.getByTestId('logout')).toHaveCount(0);
+});
+
+test('callback ignores next param', async ({ page, baseURL }) => {
+  await page.goto('/auth/callback?next=//example.com');
+  expect(new URL(page.url()).origin).toBe(new URL(baseURL!).origin);
+});
