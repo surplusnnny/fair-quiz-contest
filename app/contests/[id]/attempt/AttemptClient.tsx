@@ -2,9 +2,9 @@
 'use client';
 // 응시 화면(DESIGN 7.3): 한 화면에 모든 문항, 고르면 바로 저장, 남은 시간은 서버 시각 기준, 5분 뒤에도 제출 단추 유지
 import Link from 'next/link';
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import ResultBox from '@/components/ResultBox';
-import { saveAnswer, submitAttempt } from './actions';
+import { recordLeave, saveAnswer, submitAttempt } from './actions';
 
 export type AttemptData = {
   id: string;
@@ -34,6 +34,36 @@ export default function AttemptClient({ data }: { data: AttemptData }) {
     const t = setInterval(() => setNow(Date.now() + offset), 1000);
     return () => clearInterval(t);
   }, [offset]);
+  // 이탈 기록(DESIGN 7.3): blur와 visibilitychange(hidden) 가운데 먼저 온 것만 세고,
+  // focus나 visible로 돌아올 때까지 다시 세지 않음. 앱은 이탈을 막지 않고 기록만 함
+  const [leaveCount, setLeaveCount] = useState(data.leave_count);
+  const away = useRef(false);
+  const submittedRef = useRef(submitted);
+  useEffect(() => {
+    submittedRef.current = submitted;
+  }, [submitted]);
+  useEffect(() => {
+    const goAway = () => {
+      if (away.current || submittedRef.current) return;
+      away.current = true;
+      recordLeave(data.id).then((n) => {
+        if (n !== null) setLeaveCount(n);
+      });
+    };
+    const back = () => {
+      away.current = false;
+    };
+    const onVisibility = () => (document.visibilityState === 'hidden' ? goAway() : back());
+    window.addEventListener('blur', goAway);
+    window.addEventListener('focus', back);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('blur', goAway);
+      window.removeEventListener('focus', back);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [data.id]);
+
   const remain = Math.max(0, Math.ceil((deadline - now) / 1000));
   const over = deadline - now <= 0;
 
@@ -65,6 +95,12 @@ export default function AttemptClient({ data }: { data: AttemptData }) {
           {over
             ? '제한 시간이 지났습니다. 지금 제출하면 지각으로 기록됩니다.'
             : `남은 시간 ${Math.floor(remain / 60)}분 ${String(remain % 60).padStart(2, '0')}초`}
+        </p>
+      )}
+
+      {leaveCount > 0 && (
+        <p className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm">
+          응시 화면을 {leaveCount}번 벗어났습니다. 이 횟수는 출제자에게 보입니다.
         </p>
       )}
 

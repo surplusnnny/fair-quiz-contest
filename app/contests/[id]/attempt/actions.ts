@@ -23,6 +23,13 @@ export async function saveAnswer(attemptId: string, questionId: string, shownPos
   return error ? toBlocked(error) : null;
 }
 
+/** 이탈 1회 기록. 늘린 뒤의 횟수, 실패하면 null */
+export async function recordLeave(attemptId: string): Promise<number | null> {
+  const sb = await createServerSupabase();
+  const { data, error } = await sb.rpc('qz_record_leave', { p_attempt_id: attemptId });
+  return error || typeof data !== 'number' ? null : data;
+}
+
 export async function submitAttempt(contestId: string, attemptId: string): Promise<string> {
   const sb = await createServerSupabase();
   const { data, error } = await sb.rpc('qz_submit', { p_attempt_id: attemptId });
