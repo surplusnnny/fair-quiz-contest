@@ -43,7 +43,14 @@ describe('ai_begin: player/other setter/started contest → 막힘', () => {
 describe('per-user limit 3/min', () => {
   it('setter2가 1분에 3번까지, 4번째 막힘', async () => {
     const id = await contestOf('setter2');
-    for (let i = 0; i < 3; i++) {
+    // 다른 시험(거절 확인 T-D-15 등)이 1분 안에 이미 부른 횟수를 빼고 셈
+    const s2 = await asGrader('setter2');
+    const { count } = await s2
+      .from('qz_ai_logs')
+      .select('id', { count: 'exact', head: true })
+      .gt('created_at', new Date(Date.now() - 55_000).toISOString());
+    const left = Math.max(0, 3 - (count ?? 0));
+    for (let i = 0; i < left; i++) {
       const r = await begin('setter2', id);
       expect(r.error).toBeNull();
       expect(typeof r.data).toBe('string');
