@@ -1,0 +1,121 @@
+// 생성: 2026-11-27 16:08 KST
+'use client';
+// 응시 화면(DESIGN 7.3): 한 화면에 모든 문항, 고르면 바로 저장, 남은 시간은 서버 시각 기준, 5분 뒤에도 제출 단추 유지
+import Link from 'next/link';
+import { useEffect, useState, useTransition } from 'react';
+import ResultBox from '@/components/ResultBox';
+import { saveAnswer, submitAttempt } from './actions';
+
+export type AttemptData = {
+  id: string;
+  contest_id: string;
+  started_at: string;
+  server_now: string;
+  submitted: boolean;
+  leave_count: number;
+  questions: { question_id: string; body: string; choices: string[]; my_shown_pos: number | null }[];
+};
+
+const LIMIT_MS = 300_000;
+
+export default function AttemptClient({ data }: { data: AttemptData }) {
+  const [answers, setAnswers] = useState<Record<string, number | null>>(() =>
+    Object.fromEntries(data.questions.map((q) => [q.question_id, q.my_shown_pos])),
+  );
+  const [submitted, setSubmitted] = useState(data.submitted);
+  const [message, setMessage] = useState<string>();
+  const [pending, startTransition] = useTransition();
+
+  // 브라우저 시계와 서버 시계의 차이. 남은 시간은 서버 시각으로 계산함(브라우저 시계를 믿지 않음)
+  const [offset] = useState(() => new Date(data.server_now).getTime() - Date.now());
+  const deadline = new Date(data.started_at).getTime() + LIMIT_MS;
+  const [now, setNow] = useState(() => Date.now() + offset);
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now() + offset), 1000);
+    return () => clearInterval(t);
+  }, [offset]);
+  const remain = Math.max(0, Math.ceil((deadline - now) / 1000));
+  const over = deadline - now <= 0;
+
+  function choose(questionId: string, pos: number) {
+    if (submitted) return;
+    const prev = answers[questionId] ?? null;
+    setAnswers((a) => ({ ...a, [questionId]: pos }));
+    startTransition(async () => {
+      const err = await saveAnswer(data.id, questionId, pos);
+      if (err) {
+        setAnswers((a) => ({ ...a, [questionId]: prev }));
+        setMessage(err);
+      }
+    });
+  }
+
+  function submit() {
+    startTransition(async () => {
+      const m = await submitAttempt(data.contest_id, data.id);
+      setMessage(m);
+      if (m.startsWith('제출') || m.startsWith('지각')) setSubmitted(true);
+    });
+  }
+
+  return (
+    <section className="space-y-4">
+      {!submitted && (
+        <p className={`text-sm ${over ? 'font-semibold text-red-700' : 'text-zinc-600'}`}>
+          {over
+            ? '제한 시간이 지났습니다. 지금 제출하면 지각으로 기록됩니다.'
+            : `남은 시간 ${Math.floor(remain / 60)}분 ${String(remain % 60).padStart(2, '0')}초`}
+        </p>
+      )}
+
+      <ol className="space-y-4">
+        {data.questions.map((q, i) => (
+          <li key={q.question_id} data-testid="attempt-question" className="rounded border border-zinc-200 p-3">
+            <p className="mb-2 font-medium whitespace-pre-wrap">
+              {i + 1}. {q.body}
+            </p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {q.choices.map((c, k) => {
+                const pos = k + 1;
+                const on = answers[q.question_id] === pos;
+                return (
+                  <button
+                    key={pos}
+                    data-testid="answer-choice"
+                    type="button"
+                    aria-pressed={on}
+                    disabled={submitted}
+                    onClick={() => choose(q.question_id, pos)}
+                    className={`rounded border px-3 py-1.5 text-left ${
+                      on ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-300'
+                    } disabled:opacity-70`}
+                  >
+                    {c}
+                  </button>
+                );
+              })}
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      {!submitted && (
+        <button
+          data-testid="submit-answers"
+          type="button"
+          disabled={pending}
+          onClick={submit}
+          className="rounded bg-zinc-900 px-4 py-1.5 text-white disabled:opacity-50"
+        >
+          답안 제출
+        </button>
+      )}
+      <ResultBox message={message} />
+      {submitted && (
+        <Link data-testid="my-answers-link" href={`/contests/${data.contest_id}/my`} className="underline">
+          내 답안 보기
+        </Link>
+      )}
+    </section>
+  );
+}

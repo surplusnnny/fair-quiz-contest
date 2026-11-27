@@ -1,10 +1,11 @@
 // 생성: 2026-11-27 14:55 KST
 // 대회 화면(DESIGN 7.1). 공개 정보: 제목, 시각(KST), 상태, 순위표 링크. 출제자·응시자 구역은 Task 8·9에서 더함
 import Link from 'next/link';
-import { createServerSupabase } from '@/lib/supabase/server';
+import { createServerSupabase, getProfile } from '@/lib/supabase/server';
 import { formatKst } from '@/lib/time';
 import { STATUS_LABEL, type ContestInfo } from '@/lib/contest';
 import SetterPanel, { type SetterQuestion } from './SetterPanel';
+import PlayerPanel from './PlayerPanel';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -19,6 +20,7 @@ export default async function ContestPage({ params }: PageProps<'/contests/[id]'
   if (!info) {
     return <p className="text-zinc-600">대회를 찾을 수 없습니다.</p>;
   }
+  const profile = await getProfile();
 
   // 출제자 본인에게만 자료와 문항을 읽어 옴(RLS도 출제자에게만 행을 줌)
   let setter: { source: string; questions: SetterQuestion[] } | null = null;
@@ -53,6 +55,16 @@ export default async function ContestPage({ params }: PageProps<'/contests/[id]'
       <Link data-testid="leaderboard-link" href={`/contests/${info.id}/leaderboard`} className="underline">
         순위표
       </Link>
+      {profile?.role === 'player' && <PlayerPanel contestId={info.id} myAttempt={info.my_attempt} />}
+      {!profile && (
+        <p className="text-sm text-zinc-600">
+          응시하려면{' '}
+          <Link href="/login" className="underline">
+            로그인
+          </Link>
+          하세요.
+        </p>
+      )}
       {setter && (
         <SetterPanel
           contestId={info.id}
