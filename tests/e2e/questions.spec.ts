@@ -54,16 +54,16 @@ test('grader-style question entry', async ({ page }) => {
   await expect(page.getByTestId('result')).toHaveText(/^저장됨/);
 
   // 그 본문이 보이는 초안의 question-approve
-  const draft = page.getByTestId('draft-item').filter({ hasText: body });
+  const draft = page.locator('[data-qz="draft-item"]').filter({ hasText: body });
   await expect(draft).toHaveCount(1);
   await draft.getByTestId('question-approve').click();
   await expect(page.getByTestId('result')).toHaveText(/^승인됨/);
 
   // 승인 목록에 보이고, 승인 문항에는 question-approve가 없음
-  const approved = page.getByTestId('approved-item').filter({ hasText: body });
+  const approved = page.locator('[data-qz="approved-item"]').filter({ hasText: body });
   await expect(approved).toHaveCount(1);
   await expect(approved.getByTestId('question-approve')).toHaveCount(0);
-  await expect(page.getByTestId('draft-item').filter({ hasText: body })).toHaveCount(0);
+  await expect(page.locator('[data-qz="draft-item"]').filter({ hasText: body })).toHaveCount(0);
 
   // 새로 고쳐도 자료가 저장되어 있음
   await page.reload();
@@ -78,7 +78,7 @@ test('approve with evidence not in source shows 막힘', async ({ page }) => {
   await fillQuestion(page, body, '부산은 항구 도시이다.');
   await page.getByTestId('question-save').click();
   await expect(page.getByTestId('result')).toHaveText(/^저장됨/);
-  await page.getByTestId('draft-item').filter({ hasText: body }).getByTestId('question-approve').click();
+  await page.locator('[data-qz="draft-item"]').filter({ hasText: body }).getByTestId('question-approve').click();
   await expect(page.getByTestId('result')).toHaveText(/^막힘/);
 });
 

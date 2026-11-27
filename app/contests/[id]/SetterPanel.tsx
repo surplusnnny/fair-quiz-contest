@@ -191,7 +191,7 @@ export default function SetterPanel({
       <div className="space-y-2">
         <h3 className="font-semibold">초안 {drafts.length}개</h3>
         {drafts.map((q) => (
-          <div key={q.id} data-testid="draft-item" className="space-y-2 rounded border border-zinc-200 p-3">
+          <div key={q.id} data-qz="draft-item" className="space-y-2 rounded border border-zinc-200 p-3">
             <QuestionView q={q} />
             {!started && (
               <div className="flex gap-2">
@@ -221,7 +221,7 @@ export default function SetterPanel({
       <div className="space-y-2">
         <h3 className="font-semibold">승인한 문항 {approved.length}개(응시 시작에는 5~20개가 필요함)</h3>
         {approved.map((q) => (
-          <div key={q.id} data-testid="approved-item" className="rounded border border-zinc-300 bg-zinc-50 p-3">
+          <div key={q.id} data-qz="approved-item" className="rounded border border-zinc-300 bg-zinc-50 p-3">
             <QuestionView q={q} />
           </div>
         ))}

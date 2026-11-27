@@ -40,7 +40,7 @@ test('ai draft creates drafts or shows 실패', async ({ page }) => {
   if (text.startsWith('실패')) {
     await expect(result).toContainText('직접');
   } else {
-    await expect(page.getByTestId('draft-item').first()).toBeVisible();
+    await expect(page.locator('[data-qz="draft-item"]').first()).toBeVisible();
   }
 
   // 호출 기록이 남음(성공이든 실패든 qz_ai_begin과 qz_ai_finish를 거침)
