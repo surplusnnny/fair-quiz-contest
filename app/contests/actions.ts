@@ -14,6 +14,9 @@ export async function createContest(_prev: string | undefined, form: FormData): 
   } catch (e) {
     return toBlocked(e);
   }
+  // 자료는 대회를 만든 뒤 저장하므로, 막힐 것이 뻔한 자료는 대회를 만들기 전에 거절함(대회 중복 방지)
+  const source = String(form.get('source_text') ?? '');
+  if (source.length > 50000) return '막힘: 자료는 50000자 이하여야 함';
   const sb = await createServerSupabase();
   const { data, error } = await sb.rpc('qz_create_contest', {
     p_title: String(form.get('title') ?? ''),
@@ -22,7 +25,6 @@ export async function createContest(_prev: string | undefined, form: FormData): 
   });
   if (error || typeof data !== 'string') return toBlocked(error);
   // 개최 화면에서 자료를 함께 넣었으면 저장함(공고 2.6.4). 비어 있으면 저장하지 않음
-  const source = String(form.get('source_text') ?? '');
   if (source.trim() !== '') {
     const s = await sb.rpc('qz_save_source', { p_contest_id: data, p_text: source });
     if (s.error) return toBlocked(s.error);
