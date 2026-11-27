@@ -1,10 +1,42 @@
 // 생성: 2026-11-27 13:02 KST
-// 첫 화면. 대회 목록과 로그인 링크는 Task 6~7에서 채움
-export default function Home() {
+// 첫 화면: 대회 목록(contest-link, 글자는 대회 제목), 출제자에게 contest-new(공고 2.6.1, DESIGN 7.1)
+import Link from 'next/link';
+import { createServerSupabase, getProfile } from '@/lib/supabase/server';
+import { formatKst } from '@/lib/time';
+
+export default async function Home() {
+  const sb = await createServerSupabase();
+  const [profile, { data: contests }] = await Promise.all([
+    getProfile(),
+    sb.from('qz_contests').select('id, title, starts_at, ends_at').order('starts_at', { ascending: false }).limit(200),
+  ]);
+
   return (
-    <section>
-      <h1 className="text-2xl font-bold">공정한 퀴즈 대회</h1>
-      <p className="mt-2 text-zinc-600">대회 목록을 준비하고 있습니다.</p>
+    <section className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">대회 목록</h1>
+        {profile?.role === 'setter' && (
+          <Link data-testid="contest-new" href="/contests/new" className="rounded bg-zinc-900 px-3 py-1.5 text-sm text-white">
+            대회 열기
+          </Link>
+        )}
+      </div>
+      {!contests?.length ? (
+        <p className="text-zinc-600">아직 열린 대회가 없습니다.</p>
+      ) : (
+        <ul className="divide-y divide-zinc-200 border-y border-zinc-200">
+          {contests.map((c) => (
+            <li key={c.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
+              <Link data-testid="contest-link" href={`/contests/${c.id}`} className="font-medium underline">
+                {c.title}
+              </Link>
+              <span className="text-sm text-zinc-500">
+                {formatKst(c.starts_at)} ~ {formatKst(c.ends_at)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
