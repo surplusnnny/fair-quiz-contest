@@ -85,6 +85,23 @@ test('source-text on the new contest form is saved with the contest', async ({ p
   await expect(page.getByTestId('source-text')).toHaveValue(source);
 });
 
+test('too long source on the new contest form blocks without creating the contest', async ({ page }) => {
+  // 자료 저장이 막히면 대회도 만들지 않음(다시 누를 때 같은 대회가 하나 더 생기지 않게)
+  const day = tomorrowKst();
+  const title = `[시험] 긴 자료 ${Date.now()}`;
+  titles.push(title);
+  await loginAs(page, 'SETTER1');
+  await page.goto('/contests/new');
+  await page.getByTestId('contest-title').fill(title);
+  await page.getByTestId('contest-starts').fill(`${day}T09:00`);
+  await page.getByTestId('contest-ends').fill(`${day}T10:00`);
+  await page.getByTestId('source-text').fill('가'.repeat(50001));
+  await page.getByTestId('contest-save').click();
+  await expect(page.getByTestId('result')).toHaveText(/^막힘/);
+  const { count } = await admin().from('qz_contests').select('id', { count: 'exact', head: true }).eq('title', title);
+  expect(count).toBe(0);
+});
+
 test('home lists the newest contest first', async ({ page }) => {
   // 나중에 만든 대회가 시작은 더 이르더라도 목록 위에 옴(먼 미래 대회가 새 대회를 밀어내지 않게)
   const day = tomorrowKst();
