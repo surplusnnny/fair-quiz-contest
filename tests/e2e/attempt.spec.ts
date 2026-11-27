@@ -99,3 +99,30 @@ test('refresh resumes same attempt', async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`/contests/${id}/attempt$`));
   expect(await order()).toEqual(before);
 });
+
+test('choice shows as picked only after it is saved', async ({ page }) => {
+  const id = await runningContest();
+  await loginPlayer1(page);
+  await page.goto(`/contests/${id}`);
+  await page.getByTestId('start-attempt').click();
+  await expect(page.getByTestId('attempt-question')).toHaveCount(5);
+
+  // 답 저장(Server Action) 요청을 2초 늦춤
+  await page.route('**/*', async (route) => {
+    const req = route.request();
+    if (req.method() === 'POST' && req.headers()['next-action']) await new Promise((r) => setTimeout(r, 2000));
+    await route.continue();
+  });
+  const pick = page.getByTestId('attempt-question').first().getByTestId('answer-choice').nth(1);
+  await pick.click();
+  // 저장이 끝나기 전에는 「골라짐」으로 보이지 않음(보이면 사용자가 새로 고쳐 답을 잃을 수 있음)
+  await page.waitForTimeout(500);
+  await expect(pick).toHaveAttribute('aria-pressed', 'false');
+  // 저장이 끝나면 골라짐으로 보이고, 새로 고쳐도 남아 있음
+  await expect(pick).toHaveAttribute('aria-pressed', 'true', { timeout: 10_000 });
+  await page.unroute('**/*');
+  await page.reload();
+  await expect(
+    page.getByTestId('attempt-question').first().getByTestId('answer-choice').nth(1),
+  ).toHaveAttribute('aria-pressed', 'true');
+});
