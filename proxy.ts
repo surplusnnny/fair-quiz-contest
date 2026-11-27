@@ -1,4 +1,4 @@
-// 생성: 2026-11-27 14:16 KST
+// 생성: 2026-11-27 14:13 KST
 // 요청마다 세션을 갱신하고(getClaims), 역할을 정하지 않은 로그인 사용자를 /onboarding으로 보냄(DESIGN 3.2)
 // 화면을 막는 것은 편의일 뿐이고, 실제 거절은 DB 함수와 RLS가 함
 import { createServerClient } from '@supabase/ssr';

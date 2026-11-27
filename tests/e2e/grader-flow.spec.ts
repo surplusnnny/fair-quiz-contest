@@ -1,4 +1,4 @@
-// 생성: 2026-11-27 17:55 KST
+// 생성: 2026-11-27 17:41 KST
 // Task 13: 공고 3.1.1항 기본 기능 ①~⑧을 채점 프로그램처럼 표지(data-testid)만으로 실행함
 // 대회 준비(문항 5개 승인, 시작 상태로 옮기기)만 API와 admin으로 하고, 확인하는 동작은 모두 화면에서 함
 import { test, expect, type Page } from '@playwright/test';

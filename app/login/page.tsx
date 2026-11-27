@@ -1,4 +1,4 @@
-// 생성: 2026-11-27 14:16 KST
+// 생성: 2026-11-27 14:13 KST
 import { redirect } from 'next/navigation';
 import { getClaims } from '@/lib/supabase/server';
 import LoginForm from './LoginForm';

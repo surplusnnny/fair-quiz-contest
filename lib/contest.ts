@@ -1,4 +1,4 @@
-// 생성: 2026-11-27 14:55 KST
+// 생성: 2026-11-27 14:47 KST
 // qz_contest_info의 결과 형(DB 0004)과 상태 이름
 export type ContestInfo = {
   id: string;

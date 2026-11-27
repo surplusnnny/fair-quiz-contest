@@ -1,4 +1,4 @@
-// 생성: 2026-11-27 14:16 KST
+// 생성: 2026-11-27 14:13 KST
 // 머리말: 로그인 상태, 표시 이름, 로그아웃(공고 2.6.2 logout)
 import Link from 'next/link';
 import { createServerSupabase, getClaims } from '@/lib/supabase/server';

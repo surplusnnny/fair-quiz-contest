@@ -1,4 +1,4 @@
-// 생성: 2026-11-27 15:05 KST
+// 생성: 2026-11-27 14:56 KST
 // Task 8: 자료, 문항, 승인 검사(R3, R4, R7, R16, R21, C2~C4, C8)
 import { describe, it, expect, afterAll } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';

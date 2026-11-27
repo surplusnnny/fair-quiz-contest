@@ -1,4 +1,4 @@
-// 생성: 2026-11-27 14:16 KST
+// 생성: 2026-11-27 14:13 KST
 // 서버 쪽 Supabase 클라이언트(publishable 키 + 로그인 쿠키). secret 키는 앱에서 쓰지 않음(DESIGN A2)
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';

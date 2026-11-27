@@ -1,4 +1,4 @@
-// 생성: 2026-11-27 14:55 KST
+// 생성: 2026-11-27 14:47 KST
 // 대회 개최 화면(공고 2.6.3). 화면은 출제자에게만 양식을 보이고, 실제 거절은 qz_create_contest가 함
 import { redirect } from 'next/navigation';
 import { getProfile } from '@/lib/supabase/server';

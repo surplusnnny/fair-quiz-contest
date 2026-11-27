@@ -1,4 +1,4 @@
-// 생성: 2026-11-27 18:15 KST
+// 생성: 2026-11-27 18:12 KST
 // AI 초안을 시작하지 못했을 때의 result 문구: 호출 한도는 「실패」(공고 3.1.1 ⑧, 2.6.4), 권한·시작 뒤는 「막힘」
 import { describe, it, expect } from 'vitest';
 import { aiBeginMessage } from '@/lib/ai/messages';

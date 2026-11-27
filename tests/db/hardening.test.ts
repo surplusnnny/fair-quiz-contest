@@ -1,4 +1,4 @@
-// 생성: 2026-11-27 18:45 KST
+// 생성: 2026-11-27 18:20 KST
 // Task 14: 보안 검토(security-reviewer) 지적 반영 시험 - 0009_hardening
 import { describe, it, expect, afterAll } from 'vitest';
 import { admin, asGrader, graderId } from './helpers';

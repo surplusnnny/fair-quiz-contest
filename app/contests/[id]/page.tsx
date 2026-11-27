@@ -1,4 +1,4 @@
-// 생성: 2026-11-27 14:55 KST
+// 생성: 2026-11-27 14:47 KST
 // 대회 화면(DESIGN 7.1). 공개 정보: 제목, 시각(KST), 상태, 순위표 링크. 출제자·응시자 구역은 Task 8·9에서 더함
 import Link from 'next/link';
 import { createServerSupabase, getProfile } from '@/lib/supabase/server';

@@ -1,4 +1,4 @@
-// 생성: 2026-11-27 16:40 KST
+// 생성: 2026-11-27 16:39 KST
 // 순위표(공고 2.6.8): 누구나 봄. 순위, 이름, 점수, 걸린 시간(숫자만). 이메일은 없음
 import Link from 'next/link';
 import { createServerSupabase } from '@/lib/supabase/server';

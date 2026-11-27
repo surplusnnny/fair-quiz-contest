@@ -1,4 +1,4 @@
-// 생성: 2026-11-27 16:40 KST
+// 생성: 2026-11-27 16:39 KST
 // 내 답안(공고 2.6.7, DESIGN 7.4.1): my-answers 안에 my-score와 my-answer-row(my-choice, 공개 뒤에만 correct-choice)
 // 공개 전 안내는 행 밖에 두고, 행 안에는 맞았는지 알 수 있는 낱말을 두지 않음
 import Link from 'next/link';

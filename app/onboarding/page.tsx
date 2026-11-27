@@ -1,4 +1,4 @@
-// 생성: 2026-11-27 14:16 KST
+// 생성: 2026-11-27 14:13 KST
 // 역할과 표시 이름 정하기(DESIGN 3.2). 표시 이름 기본값은 깃허브 아이디(user_name)만 씀. 이메일로 채우지 않음
 import { redirect } from 'next/navigation';
 import { createServerSupabase, getClaims } from '@/lib/supabase/server';

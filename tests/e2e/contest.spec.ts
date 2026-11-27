@@ -1,4 +1,4 @@
-// 생성: 2026-11-27 14:50 KST
+// 생성: 2026-11-27 14:47 KST
 // Task 7: 대회 개최(KST 시각 입력)와 첫 화면 대회 목록(공고 2.6.1, 2.6.3, 2.6.10)
 import { test, expect, type Page } from '@playwright/test';
 import { admin } from '../db/helpers';

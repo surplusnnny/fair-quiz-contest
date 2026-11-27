@@ -1,4 +1,4 @@
-// 생성: 2026-11-27 15:28 KST
+// 생성: 2026-11-27 15:01 KST
 'use server';
 // 출제자 동작: 자료 저장, 문항 저장(자료 먼저 저장), 승인, 삭제. 판정은 모두 DB 함수가 함
 import { revalidatePath } from 'next/cache';

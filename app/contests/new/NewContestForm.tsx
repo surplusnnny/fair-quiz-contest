@@ -1,4 +1,4 @@
-// 생성: 2026-11-27 14:55 KST
+// 생성: 2026-11-27 14:47 KST
 'use client';
 import { useActionState } from 'react';
 import ResultBox from '@/components/ResultBox';

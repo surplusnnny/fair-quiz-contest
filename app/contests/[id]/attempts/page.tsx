@@ -1,4 +1,4 @@
-// 생성: 2026-11-27 16:40 KST
+// 생성: 2026-11-27 16:39 KST
 // 응시 목록(공고 2.6.1, 2.2-8): 그 대회 출제자만. 응시마다 이름, 상태, 점수, 화면을 벗어난 횟수(leave-count)
 import Link from 'next/link';
 import { redirect } from 'next/navigation';

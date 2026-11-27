@@ -1,4 +1,4 @@
-// 생성: 2026-11-27 14:16 KST
+// 생성: 2026-11-27 14:13 KST
 'use server';
 import { redirect } from 'next/navigation';
 import { createServerSupabase } from '@/lib/supabase/server';

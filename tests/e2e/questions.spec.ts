@@ -1,4 +1,4 @@
-// 생성: 2026-11-27 15:25 KST
+// 생성: 2026-11-27 15:01 KST
 // Task 8: 채점 프로그램처럼 문항 넣기와 승인(공고 2.6.4, 2.6.5, 2.6.10, DESIGN 7.1.1)
 import { test, expect, type Page } from '@playwright/test';
 import { admin } from '../db/helpers';
