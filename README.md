@@ -24,7 +24,7 @@
 
 ## 접근 제한 방식: 2가지 방식을 함께 씀
 
-- **DB(강의 8장 방식)**: 모든 `qz_` 테이블에 RLS를 켜고, `anon`과 `authenticated`의 insert/update/delete 권한을 모두 회수했습니다. 브라우저(publishable 키)에는 공개해도 되는 읽기만 열어 두었습니다(대회 목록, 자기 프로필·응시·답안, 출제자에게 자기 대회의 자료·문항). 쓰기와 정답·순위 같은 민감한 읽기는 모두 `security definer` DB 함수(RPC)가 규칙을 검사한 뒤 합니다. 함수는 `search_path = ''`로 고정하고, 호출자는 언제나 `auth.uid()`로 판단합니다. 시각 판정은 DB `now()`로 합니다.
+- **DB(강의 8장 방식)**: API에 노출되는 `public` 스키마의 `qz_` 테이블 7개에 모두 RLS를 켜고, `anon`과 `authenticated`의 insert/update/delete 권한을 모두 회수했습니다(`private` 스키마의 허용 목록 표는 API에 노출되지 않고, 이 두 역할의 권한이 없으며, RLS 대신 권한으로만 막습니다). 브라우저(publishable 키)에는 공개해도 되는 읽기만 열어 두었습니다(대회 목록, 자기 프로필·응시·답안, 출제자에게 자기 대회의 자료·문항). 쓰기와 정답·순위 같은 민감한 읽기는 모두 `security definer` DB 함수(RPC)가 규칙을 검사한 뒤 합니다. 함수는 `search_path = ''`로 고정하고, 호출자는 언제나 `auth.uid()`로 판단합니다. 시각 판정은 DB `now()`로 합니다.
 - **서버(강의 7장 방식)**: Next.js 서버(Server Component, Server Action, Route Handler)가 로그인 사용자의 세션으로 DB 함수를 부르고, 화면에 필요한 값만 골라 내려보냅니다. 오픈라우터 키를 쓰는 AI 초안 호출(`/api/ai-draft`)은 서버에서만 합니다. 시각 칸은 서버가 한국 시각(+09:00)으로 해석합니다.
 - 화면에서 단추를 숨기는 것은 보조이고, 금지한 요청은 publishable 키와 로그인 토큰으로 직접 보내도 DB 함수와 RLS가 거절합니다. 확인 스크립트: `npm run deny`(publishable 키와 채점용 계정만 씀).
 
