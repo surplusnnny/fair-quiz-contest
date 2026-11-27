@@ -41,3 +41,12 @@ test('callback ignores next param', async ({ page, baseURL }) => {
   await page.goto('/auth/callback?next=//example.com');
   expect(new URL(page.url()).origin).toBe(new URL(baseURL!).origin);
 });
+
+test('pages cannot be framed by other sites', async ({ request }) => {
+  // 다른 사이트에 끼워 넣어 단추를 누르게 하는 공격을 막는 응답 헤더(보안 검토 L6)
+  for (const path of ['/', '/login']) {
+    const res = await request.get(path);
+    expect(res.headers()['x-frame-options']).toBe('DENY');
+    expect(res.headers()['content-security-policy'] ?? '').toContain("frame-ancestors 'none'");
+  }
+});

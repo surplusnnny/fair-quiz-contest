@@ -1,7 +1,7 @@
 // 생성: 2026-11-27 16:05 KST
 // Task 9: 응시 화면(공고 2.6.6, DESIGN 7.3). 응시 시작 → 답 고르기 → 제출, 새로 고침하면 같은 응시를 이어 풂
 import { test, expect, type Page } from '@playwright/test';
-import { admin, asGrader, shiftContest } from '../db/helpers';
+import { admin, asGrader, backdateAttempt, shiftContest } from '../db/helpers';
 
 const made: string[] = [];
 test.afterAll(async () => {
@@ -53,6 +53,8 @@ test('full attempt flow', async ({ page }) => {
 
   const questions = page.getByTestId('attempt-question');
   await expect(questions).toHaveCount(5);
+  // 벗어난 적이 없어도 횟수를 보임(공고 2.2-8)
+  await expect(page.getByText('응시 화면을 0번 벗어났습니다. 이 횟수는 출제자에게 보입니다.')).toBeVisible();
   for (let i = 0; i < 5; i++) {
     const choices = questions.nth(i).getByTestId('answer-choice');
     await expect(choices).toHaveCount(4);
@@ -98,6 +100,21 @@ test('refresh resumes same attempt', async ({ page }) => {
   await page.getByRole('link', { name: '이어 풀기' }).click();
   await expect(page).toHaveURL(new RegExp(`/contests/${id}/attempt$`));
   expect(await order()).toEqual(before);
+});
+
+test('late submit shows 지각', async ({ page }) => {
+  const id = await runningContest();
+  await loginPlayer1(page);
+  await page.goto(`/contests/${id}`);
+  await page.getByTestId('start-attempt').click();
+  await expect(page.getByTestId('attempt-question')).toHaveCount(5);
+  // 응시 시작을 301초 전으로 옮긴 뒤 새로 고침: 안내가 바뀌고 제출 단추는 그대로 있음(R11)
+  const { data } = await admin().from('qz_attempts').select('id').eq('contest_id', id).single();
+  await backdateAttempt(data!.id, 301);
+  await page.reload();
+  await expect(page.getByText('제한 시간이 지났습니다. 지금 제출하면 지각으로 기록됩니다.')).toBeVisible();
+  await page.getByTestId('submit-answers').click();
+  await expect(page.getByTestId('result')).toHaveText(/^지각/);
 });
 
 test('choice shows as picked only after it is saved', async ({ page }) => {

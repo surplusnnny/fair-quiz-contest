@@ -68,6 +68,27 @@ test('anon sees contest-link with the title on the home page', async ({ page }) 
   await expect(page.getByTestId('leaderboard-link')).toBeVisible();
 });
 
+test('home lists the newest contest first', async ({ page }) => {
+  // 나중에 만든 대회가 시작은 더 이르더라도 목록 위에 옴(먼 미래 대회가 새 대회를 밀어내지 않게)
+  const day = tomorrowKst();
+  const late = `[시험] 늦게 시작 ${Date.now()}`;
+  const early = `[시험] 나중에 만듦 ${Date.now()}`;
+  titles.push(late, early);
+  await loginAs(page, 'SETTER1');
+  for (const [title, hh] of [[late, '20'], [early, '08']] as const) {
+    await page.goto('/contests/new');
+    await page.getByTestId('contest-title').fill(title);
+    await page.getByTestId('contest-starts').fill(`${day}T${hh}:00`);
+    await page.getByTestId('contest-ends').fill(`${day}T${hh}:30`);
+    await page.getByTestId('contest-save').click();
+    await expect(page).toHaveURL(/\/contests\/[0-9a-f-]{36}$/);
+  }
+  await page.goto('/');
+  const texts = await page.getByTestId('contest-link').allInnerTexts();
+  expect(texts.indexOf(early)).toBeGreaterThanOrEqual(0);
+  expect(texts.indexOf(early)).toBeLessThan(texts.indexOf(late));
+});
+
 test('past start time shows 막힘', async ({ page }) => {
   await loginAs(page, 'SETTER1');
   await page.goto('/contests/new');
