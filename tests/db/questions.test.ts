@@ -141,8 +141,9 @@ describe('player cannot read qz_questions', () => {
       const c = await asGrader(who);
       const q = await c.from('qz_questions').select('*').eq('contest_id', id);
       expect(q.error !== null || q.data?.length === 0).toBe(true);
+      // 자기 답은 읽을 수 있어도, 임베딩한 문항(정답 포함)은 비어 있어야 함
       const r = await c.from('qz_responses').select('*, qz_questions(*)');
-      expect(r.error !== null || r.data?.length === 0).toBe(true);
+      expect(r.error !== null || (r.data ?? []).every((row) => row.qz_questions === null)).toBe(true);
       const s = await c.from('qz_contest_sources').select('*').eq('contest_id', id);
       expect(s.error !== null || s.data?.length === 0).toBe(true);
     }
