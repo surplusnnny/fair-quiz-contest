@@ -143,3 +143,24 @@ test('choice shows as picked only after it is saved', async ({ page }) => {
     page.getByTestId('attempt-question').first().getByTestId('answer-choice').nth(1),
   ).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('start-attempt pressed in two tabs at once makes one attempt', async ({ page, context }) => {
+  // Review Focus 2: 두 탭에서 동시에 누르면 응시는 1개만 생기고, 다른 쪽은 「막힘」이거나 같은 응시로 감
+  const id = await runningContest();
+  await loginPlayer1(page);
+  const tab2 = await context.newPage();
+  await page.goto(`/contests/${id}`);
+  await tab2.goto(`/contests/${id}`);
+  await Promise.all([page.getByTestId('start-attempt').click(), tab2.getByTestId('start-attempt').click()]);
+  await page.waitForTimeout(3000);
+  const { count } = await admin().from('qz_attempts').select('id', { count: 'exact', head: true }).eq('contest_id', id);
+  expect(count).toBe(1);
+  const outcomes = await Promise.all(
+    [page, tab2].map(async (p) =>
+      p.url().endsWith('/attempt') ? 'attempt' : ((await p.getByTestId('result').textContent()) ?? '').slice(0, 2),
+    ),
+  );
+  expect(outcomes).toContain('attempt');
+  for (const o of outcomes) expect(['attempt', '막힘']).toContain(o);
+  await tab2.close();
+});

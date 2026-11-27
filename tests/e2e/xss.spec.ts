@@ -1,7 +1,7 @@
 // 생성: 2026-11-27 17:41 KST
 // Task 13(Review Focus 5): 사용자가 넣은 글(대회 제목, 문항 본문, 선택지)은 글자 그대로 보이고 실행되지 않음
 import { test, expect, type Page } from '@playwright/test';
-import { admin, asGrader, shiftContest } from '../db/helpers';
+import { admin, asGrader, fakeAttempt, graderId, shiftContest } from '../db/helpers';
 
 const made: string[] = [];
 test.afterAll(async () => {
@@ -66,4 +66,33 @@ test('escapes html in names and bodies', async ({ page }) => {
   await expect(page.getByTestId('attempt-question').first()).toContainText(BODY);
   await expect(page.locator('img[src="x"]')).toHaveCount(0);
   await noScriptRan(page);
+});
+
+test('escapes html in display names (leaderboard and attempt list)', async ({ page }) => {
+  // Review Focus 5: 표시 이름에 <img onerror>를 넣어도 글자로 보이고 실행되지 않음
+  const NAME = '<img src=x onerror=__x=4>'; // 30자 제한 안
+  const p2 = await graderId('player2');
+  const a = admin();
+  const c = await asGrader('setter1');
+  const at = (s: number) => new Date(Date.now() + s * 1000).toISOString();
+  const { data: id } = await c.rpc('qz_create_contest', { p_title: `[시험] 이름 XSS ${Date.now()}`, p_starts_at: at(3600), p_ends_at: at(4200) });
+  made.push(id as string);
+  try {
+    const r = await a.from('qz_profiles').update({ display_name: NAME }).eq('user_id', p2);
+    expect(r.error).toBeNull();
+    await fakeAttempt(id as string, 'player2', new Date(Date.now() - 100_000), new Date(Date.now() - 40_000), 3, false);
+
+    await page.goto(`/contests/${id}/leaderboard`);
+    await expect(page.getByTestId('name')).toHaveText(NAME);
+    await expect(page.locator('img[src="x"]')).toHaveCount(0);
+    await noScriptRan(page);
+
+    await login(page, 'SETTER1');
+    await page.goto(`/contests/${id}/attempts`);
+    await expect(page.getByText(NAME)).toBeVisible();
+    await expect(page.locator('img[src="x"]')).toHaveCount(0);
+    await noScriptRan(page);
+  } finally {
+    await a.from('qz_profiles').update({ display_name: '응시자2' }).eq('user_id', p2);
+  }
 });
