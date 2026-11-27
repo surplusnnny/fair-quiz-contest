@@ -23,6 +23,10 @@ export default function NewContestForm() {
         <input data-testid="contest-ends" name="ends_at" type="datetime-local" required className={input} />
       </label>
       <p className="text-xs text-zinc-500">대회 길이는 6분 이상 24시간 이하이고, 시작 시각은 지금보다 뒤여야 합니다.</p>
+      <label className="block">
+        <span className="text-sm">대회 자료(선택, 나중에 대회 화면에서도 넣을 수 있음. 근거 문장은 이 자료에서 그대로 따와야 함)</span>
+        <textarea data-testid="source-text" name="source_text" rows={5} className={input} />
+      </label>
       <button
         data-testid="contest-save"
         type="submit"

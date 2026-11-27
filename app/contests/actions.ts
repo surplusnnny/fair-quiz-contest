@@ -21,5 +21,11 @@ export async function createContest(_prev: string | undefined, form: FormData): 
     p_ends_at: ends.toISOString(),
   });
   if (error || typeof data !== 'string') return toBlocked(error);
+  // 개최 화면에서 자료를 함께 넣었으면 저장함(공고 2.6.4). 비어 있으면 저장하지 않음
+  const source = String(form.get('source_text') ?? '');
+  if (source.trim() !== '') {
+    const s = await sb.rpc('qz_save_source', { p_contest_id: data, p_text: source });
+    if (s.error) return toBlocked(s.error);
+  }
   redirect(`/contests/${data}`);
 }
