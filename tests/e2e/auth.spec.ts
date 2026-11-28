@@ -50,3 +50,12 @@ test('pages cannot be framed by other sites', async ({ request }) => {
     expect(res.headers()['content-security-policy'] ?? '').toContain("frame-ancestors 'none'");
   }
 });
+
+test('ai-draft refusal is not answered with 200', async ({ request }) => {
+  // 비로그인 요청은 「막힘」 안내와 함께 403이어야 함(검토 세션 지적: 막아도 200이면 상태 코드로 판정하는 쪽에 불리)
+  const res = await request.post('/api/ai-draft', {
+    data: { contestId: '00000000-0000-0000-0000-000000000000' },
+  });
+  expect(res.status()).toBe(403);
+  expect(((await res.json()) as { message: string }).message).toMatch(/^막힘/);
+});
