@@ -1,0 +1,18 @@
+/* 생성: 2026-11-28 22:40 KST */
+/* 보고서 PDF 모양(scripts/report-pdf.mjs가 씀). A4, 맑은 고딕, 큰 제목마다 새 쪽 */
+@page { size: A4; margin: 20mm 18mm 22mm 18mm; }
+body { font-family: "Malgun Gothic", "NanumGothic", sans-serif; font-size: 10pt; line-height: 1.55; color: #111; }
+h1 { font-size: 20pt; text-align: center; margin: 30mm 0 12mm; }
+h2 { font-size: 14pt; border-bottom: 1.5px solid #333; padding-bottom: 2px; margin-top: 0; break-before: page; }
+h3 { font-size: 11.5pt; margin: 14px 0 6px; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 9pt; }
+tr { break-inside: avoid; }
+th, td { border: 1px solid #888; padding: 3px 5px; vertical-align: top; }
+th { background: #eee; }
+code { font-family: Consolas, "Malgun Gothic", monospace; font-size: 8.8pt; background: #f3f3f3; padding: 0 2px; word-break: break-all; }
+ul, ol { padding-left: 20px; margin: 4px 0; }
+li { margin: 1px 0; }
+p { margin: 5px 0; }
+img { max-width: 100%; max-height: 200mm; display: block; margin: 6px auto; border: 1px solid #ccc; break-inside: avoid; }
+figure { margin: 8px 0; break-inside: avoid; }
+figcaption { text-align: center; font-size: 9pt; color: #333; }
