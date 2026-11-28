@@ -10,7 +10,9 @@ import { AI_FAIL as FAIL, aiBeginMessage } from '@/lib/ai/messages';
 export const maxDuration = 90;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const reply = (message: string) => NextResponse.json({ message });
+// 「막힘」(권한·형식·시각 위반)은 403으로 돌려줌. 화면은 상태 코드와 상관없이 message만 읽음
+const reply = (message: string) =>
+  NextResponse.json({ message }, { status: message.startsWith('막힘') ? 403 : 200 });
 
 function summarize(tries: Try[]): string {
   return tries.map((t) => `${t.model}=${t.status}${t.http_status ? `(${t.http_status})` : ''}`).join(';');
