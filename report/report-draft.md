@@ -133,9 +133,24 @@ A2. 대화 기록 목록
 | 순위표 `…/leaderboard` | 모두(외부인 포함) | 순위, 이름, 점수, 걸린 시간 | 「아직 순위가 없습니다」 | 「대회 화면으로」 |
 | 응시 목록 `…/attempts` | 그 대회 출제자 | 응시마다 상태와 화면 이탈 횟수 | — | 「대회 화면으로」 |
 
-- ☐ [그림 1] 첫 화면(바닥글 `build-sha`가 보이게)
-- ☐ [그림 2] 응시 화면
-- ☐ [그림 3] 내 답안: 정답 공개 전(11-27 23:03 캡처)과 공개 뒤(11-28 00시대 캡처)를 나란히. 두 장 모두 바닥글 `판 264eb5d`
+
+![[그림 1] 첫 화면(깃허브 계정 surplusnnny로 로그인, 판 481a8e9)](img/github-10-home.png)
+
+*[그림 1] 첫 화면(깃허브 계정 surplusnnny로 로그인, 판 481a8e9)*
+
+![[그림 2] 응시 화면(응시자1, 이탈 횟수 안내, 판 264eb5d)](img/f5-03-attempt-leave-warning.png)
+
+*[그림 2] 응시 화면(응시자1, 이탈 횟수 안내, 판 264eb5d)*
+
+![[그림 3] 내 답안, 정답 공개 전(11-27 23:03, 판 264eb5d)](img/my-02-before-reveal-2303.png)
+
+*[그림 3] 내 답안, 정답 공개 전(11-27 23:03, 판 264eb5d)*
+
+![[그림 4] 내 답안, 정답 공개 뒤(11-28 00시대, 판 264eb5d)](img/my-03-after-reveal.png)
+
+*[그림 4] 내 답안, 정답 공개 뒤(11-28 00시대, 판 264eb5d)*
+
+- 내 답안 화면의 내용
   - 공개 전에는 「내 선택」만 있고, 공개 시각(종료 5분 뒤)이 지나자 행마다 「정답: 서울1」~「정답: 서울5」가 나타났음(공고 2.3절 1~2번)
   - 371초에 제출해 지각이므로, 다섯 문항의 선택이 모두 정답과 같아도 점수는 0점임(공고 2.2절)
 
@@ -144,11 +159,15 @@ A2. 대화 기록 목록
   - DB(강의 8장): 모든 `qz_` 테이블(public 7개, private 허용 목록 1개)에 RLS를 켜고 `anon`·`authenticated`의 쓰기 권한을 회수함. 쓰기와 민감한 읽기는 `security definer` 함수(`search_path = ''`)가 `auth.uid()`와 DB 시각 `now()`로 검사한 뒤 함
   - 서버(강의 7장): Next.js 서버가 로그인 사용자의 세션으로 DB 함수를 부르고, 오픈라우터 키를 쓰는 AI 호출은 서버에서만 함
 - 화면에서 단추를 숨긴 것은 보조이고, 거절은 `scripts/deny-check.mjs`(publishable 키와 채점용 계정만 씀)로 확인했음
-  - ☐ [그림 4] 점검 세션의 `/deny-check` 결과 화면(합계 114/114)
+  - ☐ [그림] 점검 세션의 `/deny-check` 결과 화면(합계 114/114) — **캡처 없음, 점검 세션을 열어 새로 찍어야 함**
 
 ### 3.3 DB 설계
 - `report/er-diagram.md`의 ER 다이어그램을 깃허브 화면으로 캡처해 넣음(공고 3.3절 6번)
-  - ☐ [그림 5] ER 다이어그램(깃허브에서 그린 그림, 이미 캡처함)
+
+![[그림 5] ER 다이어그램(깃허브에서 report/er-diagram.md를 연 화면)](img/er-diagram-github.png)
+
+*[그림 5] ER 다이어그램(깃허브에서 report/er-diagram.md를 연 화면)*
+
 - 공고 2.7.3항의 테이블과 열 이름은 그대로 두고, 아래를 더했음(`README.md` 「DB 구조」)
   - `qz_contest_sources`: 대회 자료를 대회 표와 나눔. 대회 표는 외부인도 읽어야 하지만 자료는 응시자가 보면 답을 찾을 수 있기 때문임
   - `qz_attempts.question_order`, `choice_orders`: 응시자마다 섞은 순서를 저장해 새로 고쳐도 같은 순서로 보임
@@ -162,8 +181,28 @@ A2. 대화 기록 목록
   1. 깃허브 Settings → Developer settings → OAuth Apps에서 앱을 만들고, Homepage URL에 배포 주소를, Authorization callback URL에 `https://xoxlsfbwxznqpujmxesg.supabase.co/auth/v1/callback`을 넣음
   2. Supabase Authentication → Sign In / Providers → GitHub을 켜고 Client ID와 Client secret을 넣음. Client secret은 대화에 붙이지 않고 대시보드에 직접 넣었음
   3. Supabase Authentication → URL Configuration에서 Site URL과 Redirect URLs를 배포 주소로 맞춤
-- ☐ [그림 6~10] 설정 화면 캡처 5장(Client secret 값은 가림, 이미 캡처함)
-- ☐ [그림 11] 깃허브 계정으로 로그인해 앱을 쓴 화면(머리말에 깃허브로 만든 표시 이름이 보이게) — **아직 캡처하지 않았으면 찍어야 함**
+![[그림 6] 깃허브 OAuth App 설정(Homepage URL, 콜백 주소)](img/github-05-oauth-app-settings.png)
+
+*[그림 6] 깃허브 OAuth App 설정(Homepage URL, 콜백 주소)*
+
+![[그림 7] 깃허브 OAuth Apps 목록](img/github-02-oauth-apps.png)
+
+*[그림 7] 깃허브 OAuth Apps 목록*
+
+![[그림 8] Supabase 로그인 공급자 목록에서 GitHub 켜짐](img/github-03-supabase-provider-on.png)
+
+*[그림 8] Supabase 로그인 공급자 목록에서 GitHub 켜짐*
+
+![[그림 9] Supabase GitHub 공급자 설정(Client secret은 가려져 보임)](img/github-04-supabase-provider-settings.png)
+
+*[그림 9] Supabase GitHub 공급자 설정(Client secret은 가려져 보임)*
+
+![[그림 10] Supabase URL Configuration(Site URL, Redirect URLs)](img/github-06-supabase-url-config.png)
+
+*[그림 10] Supabase URL Configuration(Site URL, Redirect URLs)*
+![[그림 11] 깃허브 계정으로 로그인해 대회 열기 화면을 쓴 모습(머리말 surplusnnny (출제자), 판 481a8e9). 첫 화면은 [그림 1]](img/github-11-new-contest.png)
+
+*[그림 11] 깃허브 계정으로 로그인해 대회 열기 화면을 쓴 모습(머리말 surplusnnny (출제자), 판 481a8e9). 첫 화면은 [그림 1]*
 
 ## 4. 클로드 도구의 활용
 
@@ -187,7 +226,7 @@ A2. 대화 기록 목록
   - 응시 시작은 `clock_timestamp()`, 제출은 `now()`를 써서 잠금 대기만큼 밀리초 차이가 날 수 있음: 판정(300초)에 영향이 없는 크기라고 판단함 [작성자 확인]
   - 로그인 화면에서 두 실패가 겹치면 결과 상자가 2개: 채점 흐름에서 생기지 않는 조합이라 둠
   - AI 호출 중 예외로 기록의 상태가 비는 경우: 호출 한도 계산에는 행 수만 쓰므로 둠
-- ☐ [그림 12] 점검 세션에서 `qa-tester`와 `/deny-check`를 부른 대화 화면
+- ☐ [그림] 점검 세션에서 `qa-tester`와 `/deny-check`를 부른 대화 화면 — **캡처 없음, 새로 찍어야 함**
 
 ### 4.2 MCP로 확인하고 바꾼 대화 화면
 - 공고 3.3절 4번의 대화 화면 3가지
@@ -200,7 +239,19 @@ A2. 대화 기록 목록
 | Supabase MCP로 테이블과 접근 설정을 확인 | 이 세션, [작성자: 캡처한 시각] | `list_tables`, `execute_sql`로 RLS 켜짐, 정책, 테이블 권한을 조회 |
 | 클로드에게 시켜 Supabase MCP로 접근 설정을 바꿈 | 이 세션, 11-27 20:1x | 마이그레이션 0011(허용 목록 표에 RLS를 켜고 `supabase_auth_admin` 읽기 정책)을 `apply_migration`으로 적용. 적용 전에 작성자가 SQL을 읽고 승인함 |
 
-- ☐ [그림 13~15] 위 3가지 대화 화면(이미 캡처함. Playwright는 점검 세션 화면)
+- ☐ [그림] Playwright MCP 대화 화면(점검 세션) — **캡처 없음, 점검 세션을 열어 새로 찍어야 함**
+
+![[그림 12] Supabase MCP list_tables로 테이블과 RLS 켜짐을 확인한 대화 화면](img/mcp-supabase-01-list-tables.png)
+
+*[그림 12] Supabase MCP list_tables로 테이블과 RLS 켜짐을 확인한 대화 화면*
+
+![[그림 13] Supabase MCP execute_sql로 RLS 정책과 테이블 권한을 확인한 대화 화면](img/mcp-supabase-02-rls-grants.png)
+
+*[그림 13] Supabase MCP execute_sql로 RLS 정책과 테이블 권한을 확인한 대화 화면*
+
+![[그림 14] 클로드에게 시켜 Supabase MCP로 접근 설정(0011)을 바꾼 대화 화면](img/mcp-supabase-03-0011-sql.png)
+
+*[그림 14] 클로드에게 시켜 Supabase MCP로 접근 설정(0011)을 바꾼 대화 화면*
 
 ## 5. 클로드의 결과가 실제와 다른 곳
 - 공고 3.3절 5번에 따라 사례마다 가(클로드가 틀렸다는 증거), 나(작성자가 직접 확인한 증거), 다(고친 증거)를 적음
@@ -215,8 +266,13 @@ A2. 대화 기록 목록
 |---|---|
 | 종류 | 클로드가 보고 없이 빠뜨린 것(배포 전 환경 변수 확인) |
 | 가. | 커밋 `8502072`(11-27 14:13)를 push해 Vercel이 배포함. 파일 `proxy.ts`(모든 요청에서 Supabase 클라이언트를 만듦) |
-| 나. | 이 세션 11-27 14:22 무렵의 `curl` 출력: `/`와 `/login`이 `500`. ☐ Vercel Logs 캡처 `Error: Your project's URL and Key are required to create a Supabase client!`(14:16~14:22). ☐ Vercel Environment Variables 화면 「No Environment Variables Added」 |
+| 나. | 이 세션 11-27 14:22 무렵의 `curl` 출력: `/`와 `/login`이 `500`. [그림 15] Vercel Logs `Error: Your project's URL and Key are required to create a Supabase client!`(14:16~14:22). ☐ Vercel Environment Variables 화면 「No Environment Variables Added」 |
 | 다. | 코드는 고치지 않음. 작성자가 Vercel에 환경 변수 2개를 넣고 다시 배포(14:35)함. 이 세션의 `curl`로 `/login` `200`, `build-sha=8502072` |
+
+![[그림 15] Vercel Logs: 11-27 14시대 모든 요청이 500(환경 변수 없음)](img/case1-vercel-logs-500.png)
+
+*[그림 15] Vercel Logs: 11-27 14시대 모든 요청이 500(환경 변수 없음)*
+
 
 **사례 2. 공고 목록에 없는 `data-testid`를 붙임**
 
@@ -226,7 +282,16 @@ A2. 대화 기록 목록
 | 알린 곳 | 커밋 `13d952a`의 공고 2.6.11항 「표지 점검 코드」, 커밋 `c867d62`의 `CLAUDE.md` 「표지를 바꾸거나 더할 때는 공고 2.6.11항의 점검 코드로 확인함」 불릿 |
 | 가. | 커밋 `3d99a4b`(11-27 15:01) `app/contests/[id]/SetterPanel.tsx`의 `data-testid="draft-item"`, `"approved-item"` |
 | 나. | 이 세션 11-27 17:39의 시험 출력(고치기 전 커밋 `2f7c942`): `② 공고에 없는 이름(오타 의심) 2개: draft-item, approved-item` |
-| 다. | 커밋 `ce3f698`(17:40) `data-qz` 속성으로 바꿈. 고친 뒤 배포 판 `264eb5d`에서 작성자가 F12 콘솔로 점검: ② 「없음」(☐ [그림] 3화면) |
+| 다. | 커밋 `ce3f698`(17:40) `data-qz` 속성으로 바꿈. 고친 뒤 배포 판 `264eb5d`에서 작성자가 F12 콘솔로 점검: ② 「없음」([그림 16], [그림 17]) |
+
+![[그림 16] 고친 뒤 F12 표지 점검: 첫 화면(판 264eb5d)](img/f12-02-home-setter.png)
+
+*[그림 16] 고친 뒤 F12 표지 점검: 첫 화면(판 264eb5d)*
+
+![[그림 17] 고친 뒤 F12 표지 점검: 로그인 화면(판 264eb5d)](img/f12-04-login.png)
+
+*[그림 17] 고친 뒤 F12 표지 점검: 로그인 화면(판 264eb5d)*
+
 
 **사례 3. 답이 저장되기 전에 「골라짐」으로 보여, 바로 새로 고치면 답을 잃을 수 있음**
 
@@ -274,7 +339,12 @@ A2. 대화 기록 목록
 | 알린 곳 | 커밋 `13d952a`의 공고 2.2절 8번 |
 | 가. | 커밋 `dd35ffe`(11-27 16:39) `AttemptClient.tsx`의 이탈 감지(화면이 숨겨지면 바로 기록) |
 | 나. | 이 세션 18:50의 시험 출력(고치기 전 커밋 `2671549`): 새로 고침 때의 이벤트 순서(pagehide → hidden)를 보내면 `Expected: 0 Received: 1`. 헤드리스 크롬의 실제 새로 고침 2번으로는 재현되지 않았음 |
-| 다. | 커밋 `eb28b49`(18:51) 언로드 뒤의 숨김은 세지 않음. 고친 뒤 작성자가 실제 크롬에서 응시 중 F5를 3번 눌러도 이탈 숫자가 늘지 않음(☐ [그림] 응시 목록 `leave-count`, 바닥글 `판 264eb5d`) |
+| 다. | 커밋 `eb28b49`(18:51) 언로드 뒤의 숨김은 세지 않음. 고친 뒤 작성자가 실제 크롬에서 응시 중 F5를 3번 눌러도 이탈 숫자가 늘지 않음([그림 18]) |
+
+![[그림 18] 고친 뒤 응시 목록: F5를 3번 눌러도 화면 이탈 36회 그대로(판 264eb5d)](img/f5-09-attempts-leave-count.png)
+
+*[그림 18] 고친 뒤 응시 목록: F5를 3번 눌러도 화면 이탈 36회 그대로(판 264eb5d)*
+
 
 **사례 8. 자료 저장이 막혀도 대회가 만들어져, 다시 누르면 대회가 겹침**
 
@@ -325,9 +395,29 @@ A2. 대화 기록 목록
 | 문제 | 원인 | 원인 확인 |
 |---|---|---|
 | 크롬 시크릿 창 2개에 다른 계정으로 로그인하자, 한 창의 머리말에 다른 계정의 답안이 보임 | 크롬 시크릿 창끼리 로그인 쿠키를 함께 씀. 뒤에 로그인한 계정의 쿠키가 앞 창에도 쓰임 | 확인함: 그 창에서 F5를 누르니 뒤에 로그인한 계정(응시자1)으로 바뀜. DB 조회로 출제자1에게는 그 대회 응시가 없음(`막힘: 이 대회에 응시하지 않음`)을 확인함. 앱이 다른 계정의 데이터를 내준 것이 아니라 브라우저가 쿠키를 바꾼 것으로 판단함 |
-| Vercel 화면에서 Cron의 예약 실행(11-28 03:12)을 볼 수 없음 | Vercel 무료 요금제의 로그는 1시간까지만 고를 수 있고(「Last 12 hours」부터 「Upgrade to Pro」), Cron Jobs 화면은 Legacy라 실행 기록(Invocations)을 보여 주지 않음 | 확인함: 시간 범위 목록 화면(☐ [그림]). 대신 Supabase API 기록에서 `2026-11-27T18:12:20Z GET 200 …/qz_contests?select=id&limit=1`을 찾았고, 11-28 22:32에 손으로 실행했을 때 Vercel Logs(22:32:35, 200)와 Supabase 기록(22:32:36, 200)이 짝을 이루는 것을 봄(☐ [그림] 2장) |
+| Vercel 화면에서 Cron의 예약 실행(11-28 03:12)을 볼 수 없음 | Vercel 무료 요금제의 로그는 1시간까지만 고를 수 있고(「Last 12 hours」부터 「Upgrade to Pro」), Cron Jobs 화면은 Legacy라 실행 기록(Invocations)을 보여 주지 않음 | 확인함: 시간 범위 목록 화면([그림 21]). 대신 Supabase API 기록에서 `2026-11-27T18:12:20Z GET 200 …/qz_contests?select=id&limit=1`을 찾았고, 11-28 22:32에 손으로 실행했을 때 Vercel Logs(22:32:35, 200)와 Supabase 기록(22:32:36, 200)이 짝을 이루는 것을 봄([그림 22], [그림 23]) |
 | Supabase MCP의 `apply_migration`이 0005, 0009, 0010을 「declined」로 거절함 | `delete from`·`drop`이 든 SQL을 막는 것으로 추정 | 확인하지 못함. 작성자가 SQL Editor로 같은 파일을 실행해 적용함 |
 | [작성자] 그 밖에 남은 문제가 있으면 더함 | | |
+
+![[그림 19] 출제자1로 로그인한 창의 머리말 아래에 응시자1의 답안이 보임](img/unsolved-01-mixed-account.png)
+
+*[그림 19] 출제자1로 로그인한 창의 머리말 아래에 응시자1의 답안이 보임*
+
+![[그림 20] 같은 창에서 F5를 누르자 응시자1로 바뀜](img/unsolved-02-after-f5.png)
+
+*[그림 20] 같은 창에서 F5를 누르자 응시자1로 바뀜*
+
+![[그림 21] Vercel Logs 시간 범위: Last 12 hours부터 Upgrade to Pro](img/cron-03-log-range-upgrade.jpg)
+
+*[그림 21] Vercel Logs 시간 범위: Last 12 hours부터 Upgrade to Pro*
+
+![[그림 22] Vercel Cron Jobs(/api/health, Active, 매일 06:00 PM UTC)](img/cron-01-jobs.png)
+
+*[그림 22] Vercel Cron Jobs(/api/health, Active, 매일 06:00 PM UTC)*
+
+![[그림 23] 손으로 실행한 /api/health 요청(11-28 22:32:35, 200)](img/cron-02-logs-2232.png)
+
+*[그림 23] 손으로 실행한 /api/health 요청(11-28 22:32:35, 200)*
 
 ## 7. 결론
 
