@@ -70,7 +70,7 @@ A2. 대화 기록 목록
 
 A3. 점검 세션의 도구 호출 화면
 
-A4. 사례 3·4·5의 도구 출력 원문
+A4. 사례 2~8의 도구 출력 원문
 
 ## 1. 서론
 
@@ -314,7 +314,7 @@ A4. 사례 3·4·5의 도구 출력 원문
 | 종류 | 클로드가 만든 코드가 공고 2.6절 표지 규칙과 다름 |
 | 알린 곳 | 커밋 `13d952a`의 공고 2.6.11항 「표지 점검 코드」, 커밋 `c867d62`의 `CLAUDE.md` 「표지를 바꾸거나 더할 때는 공고 2.6.11항의 점검 코드로 확인함」 불릿 |
 | 가. | 커밋 `3d99a4b`(11-27 15:01) `app/contests/[id]/SetterPanel.tsx`의 `data-testid="draft-item"`, `"approved-item"` |
-| 나. | 이 세션 11-27 17:39의 시험 출력(고치기 전 커밋 `2f7c942`): `② 공고에 없는 이름(오타 의심) 2개: draft-item, approved-item` |
+| 나. | 이 세션 11-27 17:39의 시험 출력(고치기 전 커밋 `2f7c942`): `② 공고에 없는 이름(오타 의심) 2개: draft-item, approved-item`. 출력 원문은 부록 A4-1 |
 | 다. | 커밋 `ce3f698`(17:40) `data-qz` 속성으로 바꿈. 고친 뒤 배포 판 `264eb5d`에서 작성자가 F12 콘솔로 점검: ② 「없음」([그림 23], [그림 24]) |
 
 ![[그림 23] 고친 뒤 F12 표지 점검: 첫 화면(판 264eb5d)](img/f12-02-home-setter.png)
@@ -333,7 +333,7 @@ A4. 사례 3·4·5의 도구 출력 원문
 | 종류 | 실제 동작이 공고 2.2절 4번(새로 고침해도 같은 응시를 이어 풂)과 다를 수 있음 |
 | 알린 곳 | 커밋 `13d952a`의 공고 2.2절 4번 |
 | 가. | 커밋 `03d0bd4`(11-27 16:28) `app/contests/[id]/attempt/AttemptClient.tsx`의 `choose()`(저장 전에 화면 상태를 바꿈) |
-| 나. | 이 세션의 배포 판 `cd42e3e` 화면 시험: `refresh resumes same attempt` 실패 `Expected: "true" Received: "false"`. 저장을 2초 늦춘 시험(고치기 전 커밋 `7460c33`, 17:48): `Expected: "false" Received: "true"`. 출력 원문은 부록 A4-1, A4-2 |
+| 나. | 이 세션의 배포 판 `cd42e3e` 화면 시험: `refresh resumes same attempt` 실패 `Expected: "true" Received: "false"`. 저장을 2초 늦춘 시험(고치기 전 커밋 `7460c33`, 17:48): `Expected: "false" Received: "true"`. 출력 원문은 부록 A4-2, A4-3 |
 | 다. | 커밋 `763e087`(17:50) 저장이 끝난 뒤에만 골라짐으로 표시. 배포 판 `763e087` 화면 시험 31/31 |
 
 **사례 4. 표시 이름 유일 색인이 채점용 계정 스크립트를 막음**
@@ -342,7 +342,7 @@ A4. 사례 3·4·5의 도구 출력 원문
 |---|---|
 | 종류 | 클로드가 만든 DB 설정이 실제 동작과 다름 |
 | 가. | 커밋 `0e80788`(11-27 18:20) `supabase/migrations/0009_hardening.sql`의 `create unique index qz_profiles_display_name_key … private.qz_norm(display_name)` |
-| 나. | 이 세션의 `npm run test:db` 출력(0009 적용 뒤, 판 `0e80788`): `AssertionError: expected '42501' to be '23505'`(161개 중 2개 실패). 출력 원문은 부록 A4-3 |
+| 나. | 이 세션의 `npm run test:db` 출력(0009 적용 뒤, 판 `0e80788`): `AssertionError: expected '42501' to be '23505'`(161개 중 2개 실패). 출력 원문은 부록 A4-4 |
 | 다. | 커밋 `231d37f`(18:24) `0010_name_index.sql`로 기본 함수만 쓰는 색인으로 바꿈. 뒤에 `test:db` 161/161, `node scripts/seed-graders.mjs` 5개 `ok (updated)` |
 
 **사례 5. 시험이 실패했는데 태그를 붙임**
@@ -351,7 +351,7 @@ A4. 사례 3·4·5의 도구 출력 원문
 |---|---|
 | 종류 | 클로드가 완료로 처리했으나 실제로는 시험이 실패함 |
 | 가. | 태그 `QZ_14_01`(`231d37f`). 이 세션의 명령 `task-done … \| tail -1 && git tag QZ_14_01`에서 `\| tail`이 실패 코드를 가림 |
-| 나. | 같은 명령의 출력에 `task-done: test command exited 1; Task 14 NOT recorded`와 `* [new tag] QZ_14_01`이 함께 있음. 실패 원인 `× setter2가 1분에 3번까지, 4번째 막힘`(앞선 거절 확인이 남긴 AI 호출 기록이 시험을 간섭). 출력 원문은 부록 A4-4 |
+| 나. | 같은 명령의 출력에 `task-done: test command exited 1; Task 14 NOT recorded`와 `* [new tag] QZ_14_01`이 함께 있음. 실패 원인 `× setter2가 1분에 3번까지, 4번째 막힘`(앞선 거절 확인이 남긴 AI 호출 기록이 시험을 간섭). 출력 원문은 부록 A4-5 |
 | 다. | 커밋 `d36b68c`(18:34) 시험을 고치고 다시 통과. `main`의 이력을 덮어쓰지 않으려고 태그는 옮기지 않음 |
 
 **사례 6. 새 파일의 생성 시각을 명령으로 확인하지 않고 짐작함**
@@ -361,7 +361,7 @@ A4. 사례 3·4·5의 도구 출력 원문
 | 종류 | 클로드가 만든 파일 머리 주석이 실제와 다름(작성자 지침 위반) |
 | 알린 곳 | 작성자 전역 지침 `~/.claude/CLAUDE.md` 「시각을 짐작하지 말고 반드시 명령으로 확인한다」(이 세션의 대화 기록 첫머리에 보임) |
 | 가. | 고치기 전 커밋 `d36b68c`. 예: `supabase/migrations/0010_name_index.sql` 1행 `생성: 2026-11-27 19:25 KST`(첫 커밋은 18:24) |
-| 나. | 이 세션 18:35의 `TZ=KST-9 date` 출력 `2026-11-27 18:35`(적힌 19:25보다 이름), 파일마다 적힌 시각과 첫 커밋 시각을 대조한 출력(35개가 커밋보다 늦음) |
+| 나. | 이 세션 18:35의 `TZ=KST-9 date` 출력 `2026-11-27 18:35`(적힌 19:25보다 이름), 파일마다 적힌 시각과 첫 커밋 시각을 대조한 출력(35개가 커밋보다 늦음). 출력 원문은 부록 A4-6, A4-7 |
 | 다. | 커밋 `59491c8`(18:38) 35개 파일의 생성 줄을 첫 커밋 시각으로 바꿈(작성자 결정) |
 
 **사례 7. 새로 고침도 「화면 이탈」로 셀 수 있음**
@@ -371,7 +371,7 @@ A4. 사례 3·4·5의 도구 출력 원문
 | 종류 | 실제 동작이 공고 2.2절 8번과 다를 수 있음(최종 검토 서브에이전트의 지적) |
 | 알린 곳 | 커밋 `13d952a`의 공고 2.2절 8번 |
 | 가. | 커밋 `dd35ffe`(11-27 16:39) `AttemptClient.tsx`의 이탈 감지(화면이 숨겨지면 바로 기록) |
-| 나. | 이 세션 18:50의 시험 출력(고치기 전 커밋 `2671549`): 새로 고침 때의 이벤트 순서(pagehide → hidden)를 보내면 `Expected: 0 Received: 1`. 헤드리스 크롬의 실제 새로 고침 2번으로는 재현되지 않았음 |
+| 나. | 이 세션 18:50의 시험 출력(고치기 전 커밋 `2671549`): 새로 고침 때의 이벤트 순서(pagehide → hidden)를 보내면 `Expected: 0 Received: 1`. 헤드리스 크롬의 실제 새로 고침 2번으로는 재현되지 않았음. 출력 원문은 부록 A4-8 |
 | 다. | 커밋 `eb28b49`(18:51) 언로드 뒤의 숨김은 세지 않음. 고친 뒤 작성자가 실제 크롬에서 응시 중 F5를 3번 눌러도 이탈 숫자가 늘지 않음([그림 25]) |
 
 ![[그림 25] 고친 뒤 응시 목록: F5를 3번 눌러도 화면 이탈 36회 그대로(판 264eb5d)](img/f5-09-attempts-leave-count.png)
@@ -385,7 +385,7 @@ A4. 사례 3·4·5의 도구 출력 원문
 |---|---|
 | 종류 | 실제 동작이 기대와 다름(최종 검토 서브에이전트의 지적) |
 | 가. | 커밋 `062f4c2`(11-27 18:48) `app/contests/actions.ts` |
-| 나. | 이 세션 18:52의 시험 출력(고치기 전 커밋 `1e044a2`): 50001자 자료로 저장하면 대회 수 `Expected: 0 Received: 1` |
+| 나. | 이 세션 18:52의 시험 출력(고치기 전 커밋 `1e044a2`): 50001자 자료로 저장하면 대회 수 `Expected: 0 Received: 1`. 출력 원문은 부록 A4-9 |
 | 다. | 커밋 `fa2cfdc`(18:52) 대회를 만들기 전에 자료 길이를 검사 |
 
 **사례 9. qa-tester 서브에이전트가 「정리는 하지 않았다」고 보고했으나, 실제로는 secret 키로 시험 대회를 지움**
@@ -579,12 +579,43 @@ A4. 사례 3·4·5의 도구 출력 원문
 
 *[그림 50] 점검 세션: qa-tester 보고 원문(펼침 3/3, 공고 3.1.1항 기본 기능 대응)*
 
-## A4. 사례 3·4·5의 도구 출력 원문
+## A4. 사례 2~8의 도구 출력 원문
 - 세션 「Supabase MCP 등록 확인」(이 세션)의 대화 기록에서 Bash 도구 호출의 명령과 출력을 글자 그대로 옮김(공고 3.3절 5번 나. 「명령과 그 출력을 고치지 않고 붙인 원문」)
 - 줄인 곳은 없음. 대화 기록 파일에서 도구 호출 번호로 찾아 뽑았음. 출력 맨 끝의 도구 안내 줄(「Shell cwd was reset …」)만 뺌
 - 시각은 대화 기록에 남은 도구 호출과 결과의 시각(한국 시각)임
 
-### A4-1. 사례 3 ①: 배포 판 화면 시험의 실패 부분(로그에서 뽑음)
+### A4-1. 사례 2: 고치기 전 판에서 표지 점검 시험이 공고에 없는 이름 2개를 찾음
+- 호출 2026-11-27 17:39:13, 결과 2026-11-27 17:39:30
+
+명령
+
+```
+cd "/c/Users/tlsdn/기말 과제"; npx playwright test testids > .superpowers/sdd/PLAN/t13-testids-red.log 2>&1; echo "exit=$?"; grep -E '✓|✘|passed|failed|②|Error:' .superpowers/sdd/PLAN/t13-testids-red.log | head -20
+```
+
+출력
+
+```
+exit=1
+② 공고에 없는 이름(오타 의심) 0개: 없음
+② 공고에 없는 이름(오타 의심) 0개: 없음
+② 공고에 없는 이름(오타 의심) 0개: 없음
+② 공고에 없는 이름(오타 의심) 0개: 없음
+② 공고에 없는 이름(오타 의심) 0개: 없음
+② 공고에 없는 이름(오타 의심) 0개: 없음
+② 공고에 없는 이름(오타 의심) 2개: draft-item, approved-item
+② 공고에 없는 이름(오타 의심) 0개: 없음
+② 공고에 없는 이름(오타 의심) 0개: 없음
+② 공고에 없는 이름(오타 의심) 0개: 없음
+② 공고에 없는 이름(오타 의심) 0개: 없음
+    Error: 출제자 대회 화면: ② 줄
+    Received string:  "② 공고에 없는 이름(오타 의심) 2개: draft-item, approved-item"
+    > 70 |   expect(two, `${label}: ② 줄`).toMatch(/: 없음$/);
+  1 failed
+  2 passed (15.0s)
+```
+
+### A4-2. 사례 3 ①: 배포 판 화면 시험의 실패 부분(로그에서 뽑음)
 - 호출 2026-11-27 17:46:56, 결과 2026-11-27 17:46:56
 
 명령
@@ -617,7 +648,7 @@ cd "/c/Users/tlsdn/기말 과제"; grep -B3 -A22 'toHaveAttribute(expected) fail
         at C:\Users\tlsdn\기말 과제\tests\e2e\attempt.spec.ts:93:5
 ```
 
-### A4-2. 사례 3 ②: 고치기 전 판에서 「저장된 뒤에만 골라짐」 시험이 실패함
+### A4-3. 사례 3 ②: 고치기 전 판에서 「저장된 뒤에만 골라짐」 시험이 실패함
 - 호출 2026-11-27 17:48:02, 결과 2026-11-27 17:48:23
 
 명령
@@ -636,7 +667,7 @@ exit=1
   1 failed
 ```
 
-### A4-3. 사례 4: 0009 적용 뒤 DB 시험 실패
+### A4-4. 사례 4: 0009 적용 뒤 DB 시험 실패
 - 호출 2026-11-27 18:19:11, 결과 2026-11-27 18:19:52
 
 명령
@@ -666,7 +697,7 @@ AssertionError: expected false to be true // Object.is equality
 
 - 같은 출력의 두 번째 실패(questions 시험)는 이 사례에서 다루지 않음. 원문이라 그대로 둠
 
-### A4-4. 사례 5: 시험 실패(NOT recorded)와 태그 생성이 한 출력에 함께 나옴
+### A4-5. 사례 5: 시험 실패(NOT recorded)와 태그 생성이 한 출력에 함께 나옴
 - 호출 2026-11-27 18:31:21, 결과 2026-11-27 18:32:05
 
 명령
@@ -681,3 +712,104 @@ cd "/c/Users/tlsdn/기말 과제"; printf '%s\n' "Task 14: deny 최종 — 231d3
 task-done: test command exited 1; Task 14 NOT recorded (full output: C:/Users/tlsdn/기말 과제/.superpowers/sdd/PLAN/task-14-tests.log)
  * [new tag]         QZ_14_01 -> QZ_14_01
 ```
+
+### A4-6. 사례 6 ①: 명령으로 확인한 그때의 한국 시각
+- 호출 2026-11-27 18:35:40, 결과 2026-11-27 18:35:41
+
+명령
+
+```
+TZ=KST-9 date '+%Y-%m-%d %H:%M'; mkdir -p "/c/Users/tlsdn/기말 과제/db"
+```
+
+출력
+
+```
+2026-11-27 18:35
+```
+
+### A4-7. 사례 6 ②: 적힌 생성 시각이 처음 커밋 시각보다 늦은 파일 목록
+- 호출 2026-11-27 18:35:51, 결과 2026-11-27 18:36:09
+
+명령
+
+```
+cd "/c/Users/tlsdn/기말 과제"; for f in $(git ls-files; git ls-files --others --exclude-standard); do h=$(head -3 "$f" 2>/dev/null | grep -o '생성: [0-9-]* [0-9:]*' | head -1 | sed 's/생성: //'); [ -z "$h" ] && continue; c=$(TZ=KST-9 git log --diff-filter=A --follow --format='%cd' --date=format-local:'%Y-%m-%d %H:%M' -- "$f" | tail -1); [ -z "$c" ] && c="(미커밋)"; if [ "$c" = "(미커밋)" ] || [[ "$h" > "$c" ]]; then echo "$f | 적힌 생성=$h | 처음 커밋=$c"; fi; done
+```
+
+출력
+
+```
+app/auth/callback/route.ts | 적힌 생성=2026-11-27 14:16 | 처음 커밋=2026-11-27 14:13
+app/contests/[id]/SetterPanel.tsx | 적힌 생성=2026-11-27 15:28 | 처음 커밋=2026-11-27 15:01
+app/contests/[id]/attempts/page.tsx | 적힌 생성=2026-11-27 16:40 | 처음 커밋=2026-11-27 16:39
+app/contests/[id]/leaderboard/page.tsx | 적힌 생성=2026-11-27 16:40 | 처음 커밋=2026-11-27 16:39
+app/contests/[id]/my/page.tsx | 적힌 생성=2026-11-27 16:40 | 처음 커밋=2026-11-27 16:39
+app/contests/[id]/page.tsx | 적힌 생성=2026-11-27 14:55 | 처음 커밋=2026-11-27 14:47
+app/contests/[id]/questions/actions.ts | 적힌 생성=2026-11-27 15:28 | 처음 커밋=2026-11-27 15:01
+app/contests/actions.ts | 적힌 생성=2026-11-27 14:55 | 처음 커밋=2026-11-27 14:47
+app/contests/new/NewContestForm.tsx | 적힌 생성=2026-11-27 14:55 | 처음 커밋=2026-11-27 14:47
+app/contests/new/page.tsx | 적힌 생성=2026-11-27 14:55 | 처음 커밋=2026-11-27 14:47
+app/login/LoginForm.tsx | 적힌 생성=2026-11-27 14:16 | 처음 커밋=2026-11-27 14:13
+app/login/actions.ts | 적힌 생성=2026-11-27 14:16 | 처음 커밋=2026-11-27 14:13
+app/login/page.tsx | 적힌 생성=2026-11-27 14:16 | 처음 커밋=2026-11-27 14:13
+app/onboarding/OnboardingForm.tsx | 적힌 생성=2026-11-27 14:16 | 처음 커밋=2026-11-27 14:13
+app/onboarding/actions.ts | 적힌 생성=2026-11-27 14:16 | 처음 커밋=2026-11-27 14:13
+app/onboarding/page.tsx | 적힌 생성=2026-11-27 14:16 | 처음 커밋=2026-11-27 14:13
+components/Header.tsx | 적힌 생성=2026-11-27 14:16 | 처음 커밋=2026-11-27 14:13
+components/ResultBox.tsx | 적힌 생성=2026-11-27 14:16 | 처음 커밋=2026-11-27 14:13
+lib/ai/messages.ts | 적힌 생성=2026-11-27 18:30 | 처음 커밋=2026-11-27 18:12
+lib/contest.ts | 적힌 생성=2026-11-27 14:55 | 처음 커밋=2026-11-27 14:47
+lib/supabase/browser.ts | 적힌 생성=2026-11-27 14:16 | 처음 커밋=2026-11-27 14:13
+lib/supabase/server.ts | 적힌 생성=2026-11-27 14:16 | 처음 커밋=2026-11-27 14:13
+proxy.ts | 적힌 생성=2026-11-27 14:16 | 처음 커밋=2026-11-27 14:13
+scripts/cleanup-tests.mjs | 적힌 생성=2026-11-27 18:20 | 처음 커밋=2026-11-27 18:00
+supabase/migrations/0005_questions.sql | 적힌 생성=2026-11-27 15:08 | 처음 커밋=2026-11-27 14:56
+supabase/migrations/0009_hardening.sql | 적힌 생성=2026-11-27 18:50 | 처음 커밋=2026-11-27 18:20
+supabase/migrations/0010_name_index.sql | 적힌 생성=2026-11-27 19:25 | 처음 커밋=2026-11-27 18:24
+tests/db/hardening.test.ts | 적힌 생성=2026-11-27 18:45 | 처음 커밋=2026-11-27 18:20
+tests/db/questions.test.ts | 적힌 생성=2026-11-27 15:05 | 처음 커밋=2026-11-27 14:56
+tests/e2e/contest.spec.ts | 적힌 생성=2026-11-27 14:50 | 처음 커밋=2026-11-27 14:47
+tests/e2e/grader-flow.spec.ts | 적힌 생성=2026-11-27 17:55 | 처음 커밋=2026-11-27 17:41
+tests/e2e/questions.spec.ts | 적힌 생성=2026-11-27 15:25 | 처음 커밋=2026-11-27 15:01
+tests/e2e/testids.spec.ts | 적힌 생성=2026-11-27 17:45 | 처음 커밋=2026-11-27 17:39
+tests/e2e/xss.spec.ts | 적힌 생성=2026-11-27 17:55 | 처음 커밋=2026-11-27 17:41
+tests/unit/ai-message.test.ts | 적힌 생성=2026-11-27 18:15 | 처음 커밋=2026-11-27 18:12
+```
+
+### A4-8. 사례 7: 고치기 전 판에서 언로드 순서 이벤트를 이탈로 셈
+- 호출 2026-11-27 18:50:40, 결과 2026-11-27 18:50:50
+
+명령
+
+```
+cd "/c/Users/tlsdn/기말 과제"; npx playwright test results -g "pagehide" > .superpowers/sdd/PLAN/fin-pagehide-red.log 2>&1; echo "exit=$?"; grep -E 'passed|failed|Expected|Received' .superpowers/sdd/PLAN/fin-pagehide-red.log | head -5
+```
+
+출력
+
+```
+exit=1
+    Expected: 0
+    Received: 1
+  1 failed
+```
+
+### A4-9. 사례 8: 고치기 전 판에서 너무 긴 자료로 저장해도 대회가 만들어짐
+- 호출 2026-11-27 18:51:45, 결과 2026-11-27 18:52:00
+
+명령
+
+```
+cd "/c/Users/tlsdn/기말 과제"; npx playwright test contest -g "too long source" > .superpowers/sdd/PLAN/fin-src-red.log 2>&1; echo "exit=$?"; grep -E 'passed|failed|Expected|Received' .superpowers/sdd/PLAN/fin-src-red.log | head -4
+```
+
+출력
+
+```
+exit=1
+    Expected: 0
+    Received: 1
+  1 failed
+```
+
