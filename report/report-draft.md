@@ -70,6 +70,8 @@ A2. 대화 기록 목록
 
 A3. 점검 세션의 도구 호출 화면
 
+A4. 사례 3·4·5의 도구 출력 원문
+
 ## 1. 서론
 
 ### 1.1 이 과제가 확인하려는 것
@@ -331,7 +333,7 @@ A3. 점검 세션의 도구 호출 화면
 | 종류 | 실제 동작이 공고 2.2절 4번(새로 고침해도 같은 응시를 이어 풂)과 다를 수 있음 |
 | 알린 곳 | 커밋 `13d952a`의 공고 2.2절 4번 |
 | 가. | 커밋 `03d0bd4`(11-27 16:28) `app/contests/[id]/attempt/AttemptClient.tsx`의 `choose()`(저장 전에 화면 상태를 바꿈) |
-| 나. | 이 세션의 배포 판 `cd42e3e` 화면 시험: `refresh resumes same attempt` 실패 `Expected: "true" Received: "false"`. 저장을 2초 늦춘 시험(고치기 전 커밋 `7460c33`, 17:48): `Expected: "false" Received: "true"` |
+| 나. | 이 세션의 배포 판 `cd42e3e` 화면 시험: `refresh resumes same attempt` 실패 `Expected: "true" Received: "false"`. 저장을 2초 늦춘 시험(고치기 전 커밋 `7460c33`, 17:48): `Expected: "false" Received: "true"`. 출력 원문은 부록 A4-1, A4-2 |
 | 다. | 커밋 `763e087`(17:50) 저장이 끝난 뒤에만 골라짐으로 표시. 배포 판 `763e087` 화면 시험 31/31 |
 
 **사례 4. 표시 이름 유일 색인이 채점용 계정 스크립트를 막음**
@@ -340,7 +342,7 @@ A3. 점검 세션의 도구 호출 화면
 |---|---|
 | 종류 | 클로드가 만든 DB 설정이 실제 동작과 다름 |
 | 가. | 커밋 `0e80788`(11-27 18:20) `supabase/migrations/0009_hardening.sql`의 `create unique index qz_profiles_display_name_key … private.qz_norm(display_name)` |
-| 나. | 이 세션의 `npm run test:db` 출력(0009 적용 뒤, 판 `0e80788`): `AssertionError: expected '42501' to be '23505'`(161개 중 2개 실패) |
+| 나. | 이 세션의 `npm run test:db` 출력(0009 적용 뒤, 판 `0e80788`): `AssertionError: expected '42501' to be '23505'`(161개 중 2개 실패). 출력 원문은 부록 A4-3 |
 | 다. | 커밋 `231d37f`(18:24) `0010_name_index.sql`로 기본 함수만 쓰는 색인으로 바꿈. 뒤에 `test:db` 161/161, `node scripts/seed-graders.mjs` 5개 `ok (updated)` |
 
 **사례 5. 시험이 실패했는데 태그를 붙임**
@@ -349,7 +351,7 @@ A3. 점검 세션의 도구 호출 화면
 |---|---|
 | 종류 | 클로드가 완료로 처리했으나 실제로는 시험이 실패함 |
 | 가. | 태그 `QZ_14_01`(`231d37f`). 이 세션의 명령 `task-done … \| tail -1 && git tag QZ_14_01`에서 `\| tail`이 실패 코드를 가림 |
-| 나. | 같은 명령의 출력에 `task-done: test command exited 1; Task 14 NOT recorded`와 `* [new tag] QZ_14_01`이 함께 있음. 실패 원인 `× setter2가 1분에 3번까지, 4번째 막힘`(앞선 거절 확인이 남긴 AI 호출 기록이 시험을 간섭) |
+| 나. | 같은 명령의 출력에 `task-done: test command exited 1; Task 14 NOT recorded`와 `* [new tag] QZ_14_01`이 함께 있음. 실패 원인 `× setter2가 1분에 3번까지, 4번째 막힘`(앞선 거절 확인이 남긴 AI 호출 기록이 시험을 간섭). 출력 원문은 부록 A4-4 |
 | 다. | 커밋 `d36b68c`(18:34) 시험을 고치고 다시 통과. `main`의 이력을 덮어쓰지 않으려고 태그는 옮기지 않음 |
 
 **사례 6. 새 파일의 생성 시각을 명령으로 확인하지 않고 짐작함**
@@ -576,3 +578,106 @@ A3. 점검 세션의 도구 호출 화면
 ![[그림 50] 점검 세션: qa-tester 보고 원문(펼침 3/3, 공고 3.1.1항 기본 기능 대응)](img/check-25-qa-report-66.png)
 
 *[그림 50] 점검 세션: qa-tester 보고 원문(펼침 3/3, 공고 3.1.1항 기본 기능 대응)*
+
+## A4. 사례 3·4·5의 도구 출력 원문
+- 세션 「Supabase MCP 등록 확인」(이 세션)의 대화 기록에서 Bash 도구 호출의 명령과 출력을 글자 그대로 옮김(공고 3.3절 5번 나. 「명령과 그 출력을 고치지 않고 붙인 원문」)
+- 줄인 곳은 없음. 대화 기록 파일에서 도구 호출 번호로 찾아 뽑았음. 출력 맨 끝의 도구 안내 줄(「Shell cwd was reset …」)만 뺌
+- 시각은 대화 기록에 남은 도구 호출과 결과의 시각(한국 시각)임
+
+### A4-1. 사례 3 ①: 배포 판 화면 시험의 실패 부분(로그에서 뽑음)
+- 호출 2026-11-27 17:46:56, 결과 2026-11-27 17:46:56
+
+명령
+
+```
+cd "/c/Users/tlsdn/기말 과제"; grep -B3 -A22 'toHaveAttribute(expected) failed' .superpowers/sdd/PLAN/t13-prod.log | grep -vE '^\s*$' | head -40
+```
+
+출력
+
+```
+  1) [chromium] › tests\e2e\attempt.spec.ts:75:1 › refresh resumes same attempt ────────────────────
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Locator:  getByTestId('attempt-question').first().getByTestId('answer-choice').nth(2)
+    Expected: "true"
+    Received: "false"
+    Timeout:  10000ms
+    Call log:
+      - Expect "toHaveAttribute" getByTestId('attempt-question').first().getByTestId('answer-choice').nth(2) with timeout 10000ms
+      - waiting for getByTestId('attempt-question').first().getByTestId('answer-choice').nth(2)
+        23 × locator resolved to <button type="button" aria-pressed="false" data-testid="answer-choice" class="rounded border px-3 py-1.5 text-left border-zinc-300 disabled:opacity-70">광주1</button>
+           - unexpected value "false"
+      91 |   await expect(
+      92 |     page.getByTestId('attempt-question').first().getByTestId('answer-choice').nth(2),
+    > 93 |   ).toHaveAttribute('aria-pressed', 'true');
+         |     ^
+      94 |
+      95 |   // 대회 화면으로 다시 들어오면 start-attempt 대신 「이어 풀기」
+      96 |   await page.goto(`/contests/${id}`);
+        at C:\Users\tlsdn\기말 과제\tests\e2e\attempt.spec.ts:93:5
+```
+
+### A4-2. 사례 3 ②: 고치기 전 판에서 「저장된 뒤에만 골라짐」 시험이 실패함
+- 호출 2026-11-27 17:48:02, 결과 2026-11-27 17:48:23
+
+명령
+
+```
+cd "/c/Users/tlsdn/기말 과제"; npx playwright test attempt.spec -g "only after" > .superpowers/sdd/PLAN/t13-pick-red.log 2>&1; echo "exit=$?"; grep -E 'passed|failed|Expected|Received' .superpowers/sdd/PLAN/t13-pick-red.log | head -5
+```
+
+출력
+
+```
+exit=1
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "false"
+    Received: "true"
+  1 failed
+```
+
+### A4-3. 사례 4: 0009 적용 뒤 DB 시험 실패
+- 호출 2026-11-27 18:19:11, 결과 2026-11-27 18:19:52
+
+명령
+
+```
+cd "/c/Users/tlsdn/기말 과제"; npm run test:db > .superpowers/sdd/PLAN/t14-db.log 2>&1; echo "exit=$?"; grep -E '^ +×|Tests |Test Files' .superpowers/sdd/PLAN/t14-db.log; grep -A6 'FAIL ' .superpowers/sdd/PLAN/t14-db.log | grep -E 'FAIL|Error|Expected|Received' | head -20
+```
+
+출력
+
+```
+exit=1
+     × 다른 사람과 같은 이름(대소문자·앞뒤 공백 무시)은 저장되지 않음 512ms
+     × player1과 setter2는 정답을 읽지 못함 297ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed | 6 passed (8)
+      Tests  2 failed | 159 passed (161)
+ FAIL  tests/db/hardening.test.ts > display names are unique (L5) > 다른 사람과 같은 이름(대소문자·앞뒤 공백 무시)은 저장되지 않음
+AssertionError: expected '42501' to be '23505' // Object.is equality
+Expected: "23505"
+Received: "42501"
+ FAIL  tests/db/questions.test.ts > player cannot read qz_questions > player1과 setter2는 정답을 읽지 못함
+AssertionError: expected false to be true // Object.is equality
+- Expected
++ Received
+```
+
+- 같은 출력의 두 번째 실패(questions 시험)는 이 사례에서 다루지 않음. 원문이라 그대로 둠
+
+### A4-4. 사례 5: 시험 실패(NOT recorded)와 태그 생성이 한 출력에 함께 나옴
+- 호출 2026-11-27 18:31:21, 결과 2026-11-27 18:32:05
+
+명령
+
+```
+cd "/c/Users/tlsdn/기말 과제"; printf '%s\n' "Task 14: deny 최종 — 231d37f에서 114/114 PASS" >> .superpowers/sdd/PLAN/progress.md; "/c/Users/tlsdn/.claude/plugins/cache/claude-plugins-official/superpowers/7.0.2/skills/executing-plans/scripts/task-done" "$(pwd)/docs/PLAN.md" 14 763e087 -- npm run test:db 2>&1 | tail -1 && git tag QZ_14_01 && git push origin --tags 2>&1 | tail -1
+```
+
+출력
+
+```
+task-done: test command exited 1; Task 14 NOT recorded (full output: C:/Users/tlsdn/기말 과제/.superpowers/sdd/PLAN/task-14-tests.log)
+ * [new tag]         QZ_14_01 -> QZ_14_01
+```
