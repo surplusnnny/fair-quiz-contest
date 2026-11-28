@@ -72,9 +72,9 @@ A3. 점검 세션의 도구 호출 화면 · 40쪽
 
 A4. 사례 2~9의 도구 출력 원문 · 54쪽
 
-A5. 스스로 막은 허점의 도구 출력 원문 · 00쪽
+A5. 스스로 막은 허점의 도구 출력 원문 · 61쪽
 
-A6. Supabase MCP로 접근 설정을 바꾼 호출의 원문 · 00쪽
+A6. Supabase MCP로 접근 설정을 바꾼 호출의 원문 · 64쪽
 
 ## 1. 서론
 
@@ -849,7 +849,7 @@ exit=1
 
 입력(코드)
 
-```
+~~~~~
 async (page) => {
   const pages = page.context().pages().map(p => p.url());
   await page.goto('https://fair-quiz-contest.vercel.app/', { waitUntil: 'networkidle' });
@@ -858,11 +858,11 @@ async (page) => {
   const links = await page.$$eval('[data-testid="contest-link"]', as => as.map(a => ({ t: a.textContent.trim(), h: a.getAttribute('href') })));
   return { pages, url: page.url(), hasLogout, header, contestCount: links.length, first: links.slice(0, 6) };
 }
-```
+~~~~~
 
 출력
 
-```
+~~~~~
 ### Result
 {"pages":["https://fair-quiz-contest.vercel.app/"],"url":"https://fair-quiz-contest.vercel.app/","hasLogout":1,"header":"공정한 퀴즈 대회\n응시자1(응시자)\n로그아웃","contestCount":27,"first":[{"t":"[시험] 나중에 만듦 1795792989506","h":"/contests/03a75404-b419-49c5-ae34-91aa32f6f494"},{"t":"[시험] 늦게 시작 1795792989506","h":"/contests/47dfe398-cbb8-4411-8612-4748721cde58"},{"t":"[시험] 개최 자료 1795792976073","h":"/contests/0d4a260c-810c-49b9-8847-3313c5930fc4"},{"t":"[시험] 목록 1795792965375","h":"/contests/31ab8d18-30a2-4119-b948-fa840c7e5365"},{"t":"[시험] KST 1795792958137","h":"/contests/c72a4710-d2ea-42a6-9b4c-9fc10239d7f5"},{"t":"[거절 확인] AI 한도 2026-11-27T15:20:54","h":"/contests/da6008fc-f9be-4410-b33f-ae74cecded5e"}]}
 ### Ran Playwright code
@@ -879,7 +879,7 @@ await (async (page) => {
 ### Page
 - Page URL: https://fair-quiz-contest.vercel.app/
 - Page Title: 공정한 퀴즈 대회
-```
+~~~~~
 
 ### A4-11. 사례 9 ①: 몇 분 뒤 대회 링크 목록(22개, qa-tester의 정리로 [시험] 대회가 사라짐)
 - 세션 「배포 앱 공고 2.6.11항 점검」, 도구 `mcp__playwright__browser_run_code_unsafe`, 호출 2026-11-28 00:23:31, 결과 2026-11-28 00:24:33
@@ -887,7 +887,7 @@ await (async (page) => {
 
 입력(코드)
 
-```
+~~~~~
 async (page) => {
   await page.goto('https://fair-quiz-contest.vercel.app/', { waitUntil: 'networkidle' });
   const links = await page.$$eval('[data-testid="contest-link"]', as => as.map(a => ({ t: a.textContent.trim(), h: a.getAttribute('href') })));
@@ -902,11 +902,11 @@ async (page) => {
   }
   return out;
 }
-```
+~~~~~
 
 출력
 
-```
+~~~~~
 ### Result
 [{"t":"[거절 확인] AI 한도 2026-11-27T15:20:54","h":"/contests/da6008fc-f9be-4410-b33f-ae74cecded5e","status":"시작 전","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 시작 전 2026-11-27T15:20:54","h":"/contests/a02a81f8-b591-4870-bfa1-6fe79228c529","status":"시작 전","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 진행 2026-11-27T15:20:54","h":"/contests/16e06406-c6df-4cd5-9325-ade2f9fff6b4","status":"진행 중","ids":["leaderboard-link","my-answers-link"],"buttons":["순위표","내 답안 보기"]},{"t":"[시험] F5 이탈 확인 22:44","h":"/contests/2cce29a8-08b0-4198-85eb-43d7f30932cc","status":"종료(정답 공개됨)","ids":["leaderboard-link","my-answers-link"],"buttons":["순위표","내 답안 보기"]},{"t":"[거절 확인] AI 한도 2026-11-27T11:14:39","h":"/contests/34dc8a7d-6075-466d-a4a0-797e31a9a9bc","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 시작 전 2026-11-27T11:14:39","h":"/contests/7c9fdfc3-6b79-42af-a9a5-eb62fe37f7fe","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 진행 2026-11-27T11:14:39","h":"/contests/66a070c3-45fb-4bf4-945e-f01e9ab05cd0","status":"종료(정답 공개됨)","ids":["leaderboard-link","my-answers-link"],"buttons":["순위표","내 답안 보기"]},{"t":"[거절 확인] AI 한도 2026-11-27T10:02:43","h":"/contests/25ebc76f-5718-48c6-b85d-5607759fc173","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 시작 전 2026-11-27T10:02:43","h":"/contests/df9a70b1-8bcf-4fc3-969c-f639b4b50d1f","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 진행 2026-11-27T10:02:43","h":"/contests/49c8a245-e0d1-43b4-8d6c-f1dfc4079be8","status":"종료(정답 공개됨)","ids":["leaderboard-link","my-answers-link"],"buttons":["순위표","내 답안 보기"]},{"t":"[거절 확인] AI 한도 2026-11-27T09:32:27","h":"/contests/4fa369ab-c953-4451-947e-336039003dd5","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 시작 전 2026-11-27T09:32:27","h":"/contests/d29b0fdc-6b1c-445c-a728-98c6581b2686","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 진행 2026-11-27T09:32:27","h":"/contests/47d67170-6834-45f5-adc3-521466faa7e9","status":"종료(정답 공개됨)","ids":["leaderboard-link","my-answers-link"],"buttons":["순위표","내 답안 보기"]},{"t":"[거절 확인] AI 한도 2026-11-27T09:30:41","h":"/contests/ac561350-ba98-4a77-9dc6-950fe78d6bcc","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 시작 전 2026-11-27T09:30:41","h":"/contests/85a400ca-09ff-4ca1-b9b9-41e90cf1ff7a","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 진행 2026-11-27T09:30:41","h":"/contests/6779ebc5-64d0-45dc-adf3-ae2aa36c2ecd","status":"종료(정답 공개됨)","ids":["leaderboard-link","my-answers-link"],"buttons":["순위표","내 답안 보기"]},{"t":"[거절 확인] AI 한도 2026-11-27T09:24:08","h":"/contests/d8009c48-8910-41bd-a5ae-5b4d0fd97249","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 시작 전 2026-11-27T09:24:08","h":"/contests/691326d2-f9e5-4bc7-bb19-5b66fb62ad16","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 진행 2026-11-27T09:24:08","h":"/contests/c33f74ba-41a6-4273-9949-036010f2a7c6","status":"종료(정답 공개됨)","ids":["leaderboard-link","my-answers-link"],"buttons":["순위표","내 답안 보기"]},{"t":"[거절 확인] AI 한도 2026-11-27T08:59:04","h":"/contests/2092964d-ca14-4dfb-bfa0-83880ba33343","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 시작 전 2026-11-27T08:59:04","h":"/contests/7c151b29-bdde-417a-bf06-d79f08b60f43","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 진행 2026-11-27T08:59:04","h":"/contests/ac4b1896-e5e7-4efb-aa6d-c1d3a36c4c8d","status":"종료(정답 공개됨)","ids":["leaderboard-link","my-answers-link"],"buttons":["순위표","내 답안 보기"]}]
 ### Ran Playwright code
@@ -929,7 +929,7 @@ await (async (page) => {
 ### Page
 - Page URL: https://fair-quiz-contest.vercel.app/contests/ac4b1896-e5e7-4efb-aa6d-c1d3a36c4c8d
 - Page Title: 공정한 퀴즈 대회
-```
+~~~~~
 
 ## A5. 스스로 막은 허점의 도구 출력 원문
 - 세션 「Supabase MCP 등록 확인」(이 세션)의 대화 기록에서 Bash 도구 호출의 명령과 출력을 글자 그대로 옮김. 줄인 곳은 없고, 출력 맨 끝의 도구 안내 줄만 뺌
