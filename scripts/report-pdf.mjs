@@ -31,7 +31,7 @@ try {
   await page.pdf({
     path: output, format: 'A4', printBackground: true, preferCSSPageSize: true,
     displayHeaderFooter: true, headerTemplate: '<span></span>',
-    footerTemplate: '<div style="width:100%;text-align:center;font-size:8pt;font-family:Malgun Gothic">- <span class="pageNumber"></span> / <span class="totalPages"></span> -</div>',
+    footerTemplate: '<div style="width:100%;text-align:center;font-size:8pt;font-family:Malgun Gothic"><span class="pageNumber"></span></div>',
   });
   await browser.close();
   console.log(`PDF: ${path.relative(process.cwd(), output)}`);
