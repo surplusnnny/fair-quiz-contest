@@ -166,7 +166,7 @@ A3. 점검 세션의 도구 호출 화면
 
 *[그림 5] 점검 세션에서 /deny-check를 실행한 결과(판 264eb5d, 합계 114개 중 PASS 114, FAIL 0)*
 
-- 스크립트 출력 원문의 앞부분은 [그림 39]
+- 스크립트 출력 원문의 앞부분은 [그림 41]
 
 
 ### 3.3 DB 설계
@@ -270,7 +270,7 @@ A3. 점검 세션의 도구 호출 화면
 
 *[그림 18] 점검 세션: 응시자1로 로그인한 화면의 표지 점검 결과*
 
-- Playwright MCP 도구 호출의 입력과 출력 원문은 부록 A3([그림 32]~[그림 35], [그림 40]~[그림 43])에 둠
+- Playwright MCP 도구 호출의 입력과 출력 원문은 부록 A3([그림 34]~[그림 37], [그림 42]~[그림 45])에 둠
 
 ![[그림 19] Supabase MCP list_tables로 테이블과 RLS 켜짐을 확인한 대화 화면](img/mcp-supabase-01-list-tables.png)
 
@@ -391,13 +391,21 @@ A3. 점검 세션의 도구 호출 화면
 | 항목 | 내용 |
 |---|---|
 | 종류 | 클로드(서브에이전트)의 보고가 실제와 다름 |
-| 가. | 점검 세션 11-28 00:27 무렵, qa-tester의 보고에 「정리는 하지 않았습니다」([그림 45], [그림 26]) |
-| 나. | ① 점검 세션 00:23~00:26의 Playwright MCP 출력: 첫 화면 대회 수 27개 → 22개 ② 이 세션 11-28 [시각]의 `grep` 출력: `tests/e2e/*.spec.ts` 6개 파일의 `test.afterAll`이 `admin().from('qz_contests').delete()`를 부르고, `tests/db/helpers.ts:56`의 `admin()`은 `SUPABASE_SECRET_KEY`로 클라이언트를 만듦 [작성자: 터미널에서 같은 `grep`을 직접 실행해 원문과 `git log -1 --oneline`을 함께 캡처하면 더 확실함] |
+| 가. | 점검 세션 「배포 앱 공고 2.6.11항 점검」 11-28 00:27 무렵, qa-tester 서브에이전트의 보고(대화 기록 안 보고의 104번째 줄) 원문: 「사용자가 승인한 대로 배포 DB에 시험 데이터가 생겼고, 채점용 계정으로 로그인했습니다. 정리는 하지 않았습니다.」 보고 앞부분은 [그림 47]~[그림 50]. 이 줄은 작성자가 앱 화면에서 찾지 못해 캡처하지 못함(원인은 확인하지 못함). 본 세션이 이 보고를 「사실과 다름」으로 밝힌 화면은 [그림 26] |
+| 나. | ① 점검 세션 00:23~00:26의 Playwright MCP 출력: 첫 화면 대회 수 27개 → 22개 ② 점검 세션 00:27 무렵, 보고를 받은 뒤 직접 실행한 명령의 출력([그림 27], [그림 28]): 출력 원문 파일의 `ok` 줄 40개, `40 passed (5.7m)`, `[exited with code 0]`, 정리 코드 `tests/e2e/*.spec.ts`의 `test.afterAll`이 `admin().from('qz_contests').delete()`를 부름, `tests/db/helpers.ts` 56~57행 `admin()`이 `SUPABASE_SECRET_KEY`로 클라이언트를 만듦 |
 | 다. | 고치지 않음. 시험 대회를 지우는 것은 계획한 동작(PLAN 작업 7의 결정)이고 틀린 것은 보고뿐이라고 판단함. 근거는 위 ②의 출력 |
 
 ![[그림 26] 점검 세션: qa-tester의 「정리는 하지 않았습니다」 보고가 사실과 다르다고 근거와 함께 밝힌 화면](img/check-08-qa-report-wrong.png)
 
 *[그림 26] 점검 세션: qa-tester의 「정리는 하지 않았습니다」 보고가 사실과 다르다고 근거와 함께 밝힌 화면*
+
+![[그림 27] 점검 세션: qa-tester 보고를 받은 뒤 출력 원문 파일과 정리 코드를 직접 확인한 명령과 출력(앞부분)](img/case9-02-verify-output.png)
+
+*[그림 27] 점검 세션: qa-tester 보고를 받은 뒤 출력 원문 파일과 정리 코드를 직접 확인한 명령과 출력(앞부분)*
+
+![[그림 28] 점검 세션: 같은 명령 출력의 「정리 코드」 부분과 tests/db/helpers.ts 56~57행(SUPABASE_SECRET_KEY)](img/case9-03-verify-cleanup-code.png)
+
+*[그림 28] 점검 세션: 같은 명령 출력의 「정리 코드」 부분과 tests/db/helpers.ts 56~57행(SUPABASE_SECRET_KEY)*
 
 
 ### 5.2 스스로 찾아 막은 허점
@@ -431,29 +439,29 @@ A3. 점검 세션의 도구 호출 화면
 | 문제 | 원인 | 원인 확인 |
 |---|---|---|
 | 크롬 시크릿 창 2개에 다른 계정으로 로그인하자, 한 창의 머리말에 다른 계정의 답안이 보임 | 크롬 시크릿 창끼리 로그인 쿠키를 함께 씀. 뒤에 로그인한 계정의 쿠키가 앞 창에도 쓰임 | 확인함: 그 창에서 F5를 누르니 뒤에 로그인한 계정(응시자1)으로 바뀜. DB 조회로 출제자1에게는 그 대회 응시가 없음(`막힘: 이 대회에 응시하지 않음`)을 확인함. 앱이 다른 계정의 데이터를 내준 것이 아니라 브라우저가 쿠키를 바꾼 것으로 판단함 |
-| Vercel 화면에서 Cron의 예약 실행(11-28 03:12)을 볼 수 없음 | Vercel 무료 요금제의 로그는 1시간까지만 고를 수 있고(「Last 12 hours」부터 「Upgrade to Pro」), Cron Jobs 화면은 Legacy라 실행 기록(Invocations)을 보여 주지 않음 | 확인함: 시간 범위 목록 화면([그림 29]). 대신 Supabase API 기록에서 `2026-11-27T18:12:20Z GET 200 …/qz_contests?select=id&limit=1`을 찾았고, 11-28 22:32에 손으로 실행했을 때 Vercel Logs(22:32:35, 200)와 Supabase 기록(22:32:36, 200)이 짝을 이루는 것을 봄([그림 30], [그림 31]) |
+| Vercel 화면에서 Cron의 예약 실행(11-28 03:12)을 볼 수 없음 | Vercel 무료 요금제의 로그는 1시간까지만 고를 수 있고(「Last 12 hours」부터 「Upgrade to Pro」), Cron Jobs 화면은 Legacy라 실행 기록(Invocations)을 보여 주지 않음 | 확인함: 시간 범위 목록 화면([그림 31]). 대신 Supabase API 기록에서 `2026-11-27T18:12:20Z GET 200 …/qz_contests?select=id&limit=1`을 찾았고, 11-28 22:32에 손으로 실행했을 때 Vercel Logs(22:32:35, 200)와 Supabase 기록(22:32:36, 200)이 짝을 이루는 것을 봄([그림 32], [그림 33]) |
 | Supabase MCP의 `apply_migration`이 0005, 0009, 0010을 「declined」로 거절함 | `delete from`·`drop`이 든 SQL을 막는 것으로 추정 | 확인하지 못함. 작성자가 SQL Editor로 같은 파일을 실행해 적용함 |
 | [작성자] 그 밖에 남은 문제가 있으면 더함 | | |
 
-![[그림 27] 출제자1로 로그인한 창의 머리말 아래에 응시자1의 답안이 보임](img/unsolved-01-mixed-account.png)
+![[그림 29] 출제자1로 로그인한 창의 머리말 아래에 응시자1의 답안이 보임](img/unsolved-01-mixed-account.png)
 
-*[그림 27] 출제자1로 로그인한 창의 머리말 아래에 응시자1의 답안이 보임*
+*[그림 29] 출제자1로 로그인한 창의 머리말 아래에 응시자1의 답안이 보임*
 
-![[그림 28] 같은 창에서 F5를 누르자 응시자1로 바뀜](img/unsolved-02-after-f5.png)
+![[그림 30] 같은 창에서 F5를 누르자 응시자1로 바뀜](img/unsolved-02-after-f5.png)
 
-*[그림 28] 같은 창에서 F5를 누르자 응시자1로 바뀜*
+*[그림 30] 같은 창에서 F5를 누르자 응시자1로 바뀜*
 
-![[그림 29] Vercel Logs 시간 범위: Last 12 hours부터 Upgrade to Pro](img/cron-03-log-range-upgrade.jpg)
+![[그림 31] Vercel Logs 시간 범위: Last 12 hours부터 Upgrade to Pro](img/cron-03-log-range-upgrade.jpg)
 
-*[그림 29] Vercel Logs 시간 범위: Last 12 hours부터 Upgrade to Pro*
+*[그림 31] Vercel Logs 시간 범위: Last 12 hours부터 Upgrade to Pro*
 
-![[그림 30] Vercel Cron Jobs(/api/health, Active, 매일 06:00 PM UTC)](img/cron-01-jobs.png)
+![[그림 32] Vercel Cron Jobs(/api/health, Active, 매일 06:00 PM UTC)](img/cron-01-jobs.png)
 
-*[그림 30] Vercel Cron Jobs(/api/health, Active, 매일 06:00 PM UTC)*
+*[그림 32] Vercel Cron Jobs(/api/health, Active, 매일 06:00 PM UTC)*
 
-![[그림 31] 손으로 실행한 /api/health 요청(11-28 22:32:35, 200)](img/cron-02-logs-2232.png)
+![[그림 33] 손으로 실행한 /api/health 요청(11-28 22:32:35, 200)](img/cron-02-logs-2232.png)
 
-*[그림 31] 손으로 실행한 /api/health 요청(11-28 22:32:35, 200)*
+*[그림 33] 손으로 실행한 /api/health 요청(11-28 22:32:35, 200)*
 
 ## 7. 결론
 
@@ -489,70 +497,70 @@ A3. 점검 세션의 도구 호출 화면
 - 점검 세션 「배포 앱 공고 2.6.11항 점검」(11-28 00:16~00:27)에서 도구 호출을 펼친 화면을 순서대로 둠
 - 입력(실행한 코드나 명령)과 출력(결과 원문)이 함께 보임
 
-![[그림 32] 점검 세션: Playwright MCP browser_run_code_unsafe의 입력과 출력: 첫 화면 status 200, buildSha 264eb5d, 대회 링크 목록](img/check-09-tool-50.png)
+![[그림 34] 점검 세션: Playwright MCP browser_run_code_unsafe의 입력과 출력: 첫 화면 status 200, buildSha 264eb5d, 대회 링크 목록](img/check-09-tool-50.png)
 
-*[그림 32] 점검 세션: Playwright MCP browser_run_code_unsafe의 입력과 출력: 첫 화면 status 200, buildSha 264eb5d, 대회 링크 목록*
+*[그림 34] 점검 세션: Playwright MCP browser_run_code_unsafe의 입력과 출력: 첫 화면 status 200, buildSha 264eb5d, 대회 링크 목록*
 
-![[그림 33] 점검 세션: /login 점검 출력(① 표지 6개, ② 0개)과 대회 링크를 누른 뒤의 결과](img/check-10-tool-51.png)
+![[그림 35] 점검 세션: /login 점검 출력(① 표지 6개, ② 0개)과 대회 링크를 누른 뒤의 결과](img/check-10-tool-51.png)
 
-*[그림 33] 점검 세션: /login 점검 출력(① 표지 6개, ② 0개)과 대회 링크를 누른 뒤의 결과*
+*[그림 35] 점검 세션: /login 점검 출력(① 표지 6개, ② 0개)과 대회 링크를 누른 뒤의 결과*
 
-![[그림 34] 점검 세션: 대회 화면과 순위표의 점검 출력(행이 없는 순위표)](img/check-11-tool-52.png)
+![[그림 36] 점검 세션: 대회 화면과 순위표의 점검 출력(행이 없는 순위표)](img/check-11-tool-52.png)
 
-*[그림 34] 점검 세션: 대회 화면과 순위표의 점검 출력(행이 없는 순위표)*
+*[그림 36] 점검 세션: 대회 화면과 순위표의 점검 출력(행이 없는 순위표)*
 
-![[그림 35] 점검 세션: 행이 있는 순위표를 찾아 점검한 출력(rank 1, 응시자1, score 0, elapsed 3)](img/check-12-tool-53.png)
+![[그림 37] 점검 세션: 행이 있는 순위표를 찾아 점검한 출력(rank 1, 응시자1, score 0, elapsed 3)](img/check-12-tool-53.png)
 
-*[그림 35] 점검 세션: 행이 있는 순위표를 찾아 점검한 출력(rank 1, 응시자1, score 0, elapsed 3)*
+*[그림 37] 점검 세션: 행이 있는 순위표를 찾아 점검한 출력(rank 1, 응시자1, score 0, elapsed 3)*
 
-![[그림 36] 점검 세션: git status로 .playwright-mcp/ 폴더를 발견하고 Playwright MCP가 창이 보이는 모드인지 설정을 확인함](img/check-13-tool-54.png)
+![[그림 38] 점검 세션: git status로 .playwright-mcp/ 폴더를 발견하고 Playwright MCP가 창이 보이는 모드인지 설정을 확인함](img/check-13-tool-54.png)
 
-*[그림 36] 점검 세션: git status로 .playwright-mcp/ 폴더를 발견하고 Playwright MCP가 창이 보이는 모드인지 설정을 확인함*
+*[그림 38] 점검 세션: git status로 .playwright-mcp/ 폴더를 발견하고 Playwright MCP가 창이 보이는 모드인지 설정을 확인함*
 
-![[그림 37] 점검 세션: 실행하기 전에 qa-tester 에이전트와 deny-check 스킬 파일을 읽음](img/check-14-tool-55.png)
+![[그림 39] 점검 세션: 실행하기 전에 qa-tester 에이전트와 deny-check 스킬 파일을 읽음](img/check-14-tool-55.png)
 
-*[그림 37] 점검 세션: 실행하기 전에 qa-tester 에이전트와 deny-check 스킬 파일을 읽음*
+*[그림 39] 점검 세션: 실행하기 전에 qa-tester 에이전트와 deny-check 스킬 파일을 읽음*
 
-![[그림 38] 점검 세션: Playwright 시험 설정과 시험 파일을 확인함](img/check-15-tool-56.png)
+![[그림 40] 점검 세션: Playwright 시험 설정과 시험 파일을 확인함](img/check-15-tool-56.png)
 
-*[그림 38] 점검 세션: Playwright 시험 설정과 시험 파일을 확인함*
+*[그림 40] 점검 세션: Playwright 시험 설정과 시험 파일을 확인함*
 
-![[그림 39] 점검 세션: /deny-check 스킬 실행: git log -1 --oneline(264eb5d)과 npm run deny 출력 원문](img/check-16-tool-57.png)
+![[그림 41] 점검 세션: /deny-check 스킬 실행: git log -1 --oneline(264eb5d)과 npm run deny 출력 원문](img/check-16-tool-57.png)
 
-*[그림 39] 점검 세션: /deny-check 스킬 실행: git log -1 --oneline(264eb5d)과 npm run deny 출력 원문*
+*[그림 41] 점검 세션: /deny-check 스킬 실행: git log -1 --oneline(264eb5d)과 npm run deny 출력 원문*
 
-![[그림 40] 점검 세션: 작성자가 로그인한 뒤 머리말 「응시자1(응시자)」와 logout 표지를 확인한 출력](img/check-17-tool-58.png)
+![[그림 42] 점검 세션: 작성자가 로그인한 뒤 머리말 「응시자1(응시자)」와 logout 표지를 확인한 출력](img/check-17-tool-58.png)
 
-*[그림 40] 점검 세션: 작성자가 로그인한 뒤 머리말 「응시자1(응시자)」와 logout 표지를 확인한 출력*
+*[그림 42] 점검 세션: 작성자가 로그인한 뒤 머리말 「응시자1(응시자)」와 logout 표지를 확인한 출력*
 
-![[그림 41] 점검 세션: 응시자1의 대회 화면마다 보이는 표지와 단추를 조사한 출력](img/check-18-tool-59.png)
+![[그림 43] 점검 세션: 응시자1의 대회 화면마다 보이는 표지와 단추를 조사한 출력](img/check-18-tool-59.png)
 
-*[그림 41] 점검 세션: 응시자1의 대회 화면마다 보이는 표지와 단추를 조사한 출력*
+*[그림 43] 점검 세션: 응시자1의 대회 화면마다 보이는 표지와 단추를 조사한 출력*
 
-![[그림 42] 점검 세션: 응시 화면의 주소 구조를 소스(app/contests/[id]/attempt/page.tsx)에서 확인함](img/check-19-tool-60.png)
+![[그림 44] 점검 세션: 응시 화면의 주소 구조를 소스(app/contests/[id]/attempt/page.tsx)에서 확인함](img/check-19-tool-60.png)
 
-*[그림 42] 점검 세션: 응시 화면의 주소 구조를 소스(app/contests/[id]/attempt/page.tsx)에서 확인함*
+*[그림 44] 점검 세션: 응시 화면의 주소 구조를 소스(app/contests/[id]/attempt/page.tsx)에서 확인함*
 
-![[그림 43] 점검 세션: 응시자1 화면의 표지 점검 출력(진행 중·시작 전 대회, 응시 화면)](img/check-20-tool-61.png)
+![[그림 45] 점검 세션: 응시자1 화면의 표지 점검 출력(진행 중·시작 전 대회, 응시 화면)](img/check-20-tool-61.png)
 
-*[그림 43] 점검 세션: 응시자1 화면의 표지 점검 출력(진행 중·시작 전 대회, 응시 화면)*
+*[그림 45] 점검 세션: 응시자1 화면의 표지 점검 출력(진행 중·시작 전 대회, 응시 화면)*
 
-![[그림 44] 점검 세션: 공고 원문에서 점수와 정답 공개 시각 규칙을 찾음](img/check-21-tool-62.png)
+![[그림 46] 점검 세션: 공고 원문에서 점수와 정답 공개 시각 규칙을 찾음](img/check-21-tool-62.png)
 
-*[그림 44] 점검 세션: 공고 원문에서 점수와 정답 공개 시각 규칙을 찾음*
+*[그림 46] 점검 세션: 공고 원문에서 점수와 정답 공개 시각 규칙을 찾음*
 
-![[그림 45] 점검 세션: qa-tester 서브에이전트의 보고 원문(앞부분. 「더 보기」로 접혀 있음)](img/check-22-tool-63.png)
+![[그림 47] 점검 세션: qa-tester 서브에이전트의 보고 원문(앞부분. 「더 보기」로 접혀 있음)](img/check-22-tool-63.png)
 
-*[그림 45] 점검 세션: qa-tester 서브에이전트의 보고 원문(앞부분. 「더 보기」로 접혀 있음)*
+*[그림 47] 점검 세션: qa-tester 서브에이전트의 보고 원문(앞부분. 「더 보기」로 접혀 있음)*
 
-![[그림 46] 점검 세션: qa-tester 보고 원문(펼침 1/3, 실행한 명령과 통과 줄)](img/check-23-qa-report-64.png)
+![[그림 48] 점검 세션: qa-tester 보고 원문(펼침 1/3, 실행한 명령과 통과 줄)](img/check-23-qa-report-64.png)
 
-*[그림 46] 점검 세션: qa-tester 보고 원문(펼침 1/3, 실행한 명령과 통과 줄)*
+*[그림 48] 점검 세션: qa-tester 보고 원문(펼침 1/3, 실행한 명령과 통과 줄)*
 
-![[그림 47] 점검 세션: qa-tester 보고 원문(펼침 2/3, 통과 줄 40개)](img/check-24-qa-report-65.png)
+![[그림 49] 점검 세션: qa-tester 보고 원문(펼침 2/3, 통과 줄 40개)](img/check-24-qa-report-65.png)
 
-*[그림 47] 점검 세션: qa-tester 보고 원문(펼침 2/3, 통과 줄 40개)*
+*[그림 49] 점검 세션: qa-tester 보고 원문(펼침 2/3, 통과 줄 40개)*
 
-![[그림 48] 점검 세션: qa-tester 보고 원문(펼침 3/3, 공고 3.1.1항 기본 기능 대응)](img/check-25-qa-report-66.png)
+![[그림 50] 점검 세션: qa-tester 보고 원문(펼침 3/3, 공고 3.1.1항 기본 기능 대응)](img/check-25-qa-report-66.png)
 
-*[그림 48] 점검 세션: qa-tester 보고 원문(펼침 3/3, 공고 3.1.1항 기본 기능 대응)*
+*[그림 50] 점검 세션: qa-tester 보고 원문(펼침 3/3, 공고 3.1.1항 기본 기능 대응)*
