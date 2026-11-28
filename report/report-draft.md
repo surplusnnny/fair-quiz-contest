@@ -70,16 +70,16 @@ A2. 대화 기록 목록 · 39쪽
 
 A3. 점검 세션의 도구 호출 화면 · 40쪽
 
-A4. 사례 2~8의 도구 출력 원문 · 54쪽
+A4. 사례 2~9의 도구 출력 원문 · 54쪽
 
-A5. 스스로 막은 허점의 도구 출력 원문 · 59쪽
+A5. 스스로 막은 허점의 도구 출력 원문 · 00쪽
 
-A6. Supabase MCP로 접근 설정을 바꾼 호출의 원문 · 62쪽
+A6. Supabase MCP로 접근 설정을 바꾼 호출의 원문 · 00쪽
 
 ## 1. 서론
 
 ### 1.1 이 과제가 확인하려는 것
-- 과제는 출제자가 대회를 열고 4지선다 문항을 넣어 승인하면, 응시자가 대회 시간 안에 한 번 응시해 5분 안에 답안을 내는 퀴즈 대회 웹 앱을 만드는 것임(공고 1.1절)
+- 과제는 출제자가 대회를 열고 4지선다 문항을 넣어 승인하면, 응시자가 대회 시간 안에 한 번 응시해 5분 안에 답안을 내는 퀴즈 대회 웹 앱을 만드는 것임(공고 1.1절)[1]
 - 공고는 「클로드가 만든 결과를 그대로 믿지 않고 직접 확인하는 것을 가장 중요하게 평가」한다고 밝힘(공고 3.3절)
   - 클로드는 하지 않은 확인을 「확인했다」고 보고하거나, 규칙을 어기는 코드를 넣고도 「막았다」고 보고할 수 있음
 - 그래서 이 과제가 확인하려는 것은 두 가지로 파악했음
@@ -101,6 +101,7 @@ A6. Supabase MCP로 접근 설정을 바꾼 호출의 원문 · 62쪽
 - 「막힘」은 앱이 거절한 결과 안내의 첫 낱말임(공고 2.6.6항)
 - 「이 세션」은 구현을 진행한 세션 「Supabase MCP 등록 확인」(11-27 13:40 시작)이고, 「점검 세션」은 Playwright MCP로 배포 앱을 시험한 세션 「배포 앱 공고 2.6.11항 점검」(11-28 00:16 시작)임
 - 시각은 모두 한국 시각(KST)임
+- 보고서 형식은 「보고서 작성 지침」[3]을 따름
 
 ## 2. 단계별 문서와 진행
 - 단계를 마칠 때마다 문서를 커밋했음(공고 3.3절 2번)
@@ -167,8 +168,8 @@ A6. Supabase MCP로 접근 설정을 바꾼 호출의 원문 · 62쪽
 
 ### 3.2 접근 제한 방식
 - 공고 2.7.1항의 2가지 방식을 함께 썼음(`README.md` 「접근 제한 방식」)
-  - DB(강의 8장): 모든 `qz_` 테이블(public 7개, private 허용 목록 1개)에 RLS를 켜고 `anon`·`authenticated`의 쓰기 권한을 회수함. 쓰기와 민감한 읽기는 `security definer` 함수(`search_path = ''`)가 `auth.uid()`와 DB 시각 `now()`로 검사한 뒤 함
-  - 서버(강의 7장): Next.js 서버가 로그인 사용자의 세션으로 DB 함수를 부르고, 오픈라우터 키를 쓰는 AI 호출은 서버에서만 함
+  - DB(강의 8장[2]): 모든 `qz_` 테이블(public 7개, private 허용 목록 1개)에 RLS[4]를 켜고 `anon`·`authenticated`의 쓰기 권한을 회수함. 쓰기와 민감한 읽기는 `security definer` 함수(`search_path = ''`)가 `auth.uid()`와 DB 시각 `now()`로 검사한 뒤 함
+  - 서버(강의 7장[2]): Next.js 서버가 로그인 사용자의 세션으로 DB 함수를 부르고, 오픈라우터 키를 쓰는 AI 호출은 서버에서만 함
 - 화면에서 단추를 숨긴 것은 보조이고, 거절은 `scripts/deny-check.mjs`(publishable 키와 채점용 계정만 씀)로 확인했음
 
 ![[그림 5] 점검 세션에서 /deny-check를 실행한 결과(판 264eb5d, 합계 114개 중 PASS 114, FAIL 0)](img/check-04-deny-check.png)
@@ -410,7 +411,7 @@ A6. Supabase MCP로 접근 설정을 바꾼 호출의 원문 · 62쪽
 |---|---|
 | 종류 | 클로드(서브에이전트)의 보고가 실제와 다름 |
 | 가. | 점검 세션 「배포 앱 공고 2.6.11항 점검」 11-28 00:27 무렵, qa-tester 서브에이전트의 보고(대화 기록 안 보고의 104번째 줄) 원문: 「사용자가 승인한 대로 배포 DB에 시험 데이터가 생겼고, 채점용 계정으로 로그인했습니다. 정리는 하지 않았습니다.」 보고 앞부분은 [그림 47]~[그림 50]. 이 줄은 작성자가 앱 화면에서 찾지 못해 캡처하지 못함(원인은 확인하지 못함). 본 세션이 이 보고를 「사실과 다름」으로 밝힌 화면은 [그림 26] |
-| 나. | ① 점검 세션의 Playwright MCP 출력: 00:23:25 첫 화면 `"contestCount":27`([그림 42]) → 00:24:33 대회 링크 22개([그림 43]은 그 출력의 앞부분) ② 점검 세션 00:27 무렵, 보고를 받은 뒤 직접 실행한 명령의 출력([그림 27], [그림 28]): 출력 원문 파일의 `ok` 줄 40개, `40 passed (5.7m)`, `[exited with code 0]`, 정리 코드 `tests/e2e/*.spec.ts`의 `test.afterAll`이 `admin().from('qz_contests').delete()`를 부름, `tests/db/helpers.ts` 56~57행 `admin()`이 `SUPABASE_SECRET_KEY`로 클라이언트를 만듦 |
+| 나. | ① 점검 세션의 Playwright MCP 출력: 00:23:25 첫 화면 `"contestCount":27`([그림 42]. 맨 앞 5개가 `[시험]` 대회) → 00:24:33 대회 링크 22개([그림 43]. 맨 앞이 `[거절 확인]` 대회로 바뀜). 두 출력 원문은 부록 A4-10, A4-11 ② 점검 세션 00:27 무렵, 보고를 받은 뒤 직접 실행한 명령의 출력([그림 27], [그림 28]): 출력 원문 파일의 `ok` 줄 40개, `40 passed (5.7m)`, `[exited with code 0]`, 정리 코드 `tests/e2e/*.spec.ts`의 `test.afterAll`이 `admin().from('qz_contests').delete()`를 부름, `tests/db/helpers.ts` 56~57행 `admin()`이 `SUPABASE_SECRET_KEY`로 클라이언트를 만듦 |
 | 다. | 고치지 않음. 시험 대회를 지우는 것은 계획한 동작(PLAN 작업 7의 결정)이고 틀린 것은 보고뿐이라고 판단함. 근거는 위 ②의 출력 |
 
 ![[그림 26] 점검 세션: qa-tester의 「정리는 하지 않았습니다」 보고가 사실과 다르다고 근거와 함께 밝힌 화면](img/check-08-qa-report-wrong.png)
@@ -439,7 +440,7 @@ A6. Supabase MCP로 접근 설정을 바꾼 호출의 원문 · 62쪽
 | 판단 기준 등의 길이 상한 없음 | `8bb83cc`(0005) | `× 판단 기준 2001자 → 저장 막힘`(원문 A5-1) | `0e80788` |
 | 표시 이름이 겹쳐 순위표를 헷갈리게 함 | `d8e9a61`(0003, 14:04) | `× 다른 사람과 같은 이름(…)은 저장되지 않음`(원문 A5-1) | `0e80788`, `231d37f` |
 | 대회를 대량으로 만들어 첫 화면에서 채점 대회를 밀어냄 | `ace19df`(0004, 14:47) | `× setter2의 시작 전 대회가 50개면 51번째는 막힘`(원문 A5-1) | `0e80788`, `91e8f13` |
-| AI 호출 한도에 걸리면 「실패」가 아니라 「막힘」이 나옴(공고 3.1.1항 ⑧) | `ba9bce4`(`app/api/ai-draft/route.ts`, 17:30) | 단위 시험 `aiBeginMessage` 실패(원문 A5-2) | `91e8f13` |
+| AI 호출 한도에 걸리면 「실패」가 아니라 「막힘」이 나옴(공고 3.1.1항 ⑧) | `ba9bce4`(`app/api/ai-draft/route.ts`, 17:30) | 단위 시험이 「실패」 안내 모듈(`aiBeginMessage`)이 아직 없어 실패함. 동작 차이가 아니라 그 처리 자체가 없었음을 보여 줌(원문 A5-2) | `91e8f13` |
 | 다른 사이트가 iframe으로 앱을 끼워 넣을 수 있음 | `06d1a09`(`next.config.ts`, 13:03) | 화면 시험 `pages cannot be framed by other sites` 실패(원문 A5-3) | `91e8f13` |
 | 허용 목록 표 이름이 `qz_`로 시작하지 않음(공고 2.7.2항) | `24354dc`(0002, 14:04). 알린 곳: 커밋 `13d952a`의 공고 2.7.2항 | 규칙 대조 에이전트의 지적과 MCP 조회 결과 `private.signup_allowlist`(이름을 바꾸기 전의 도구 출력 원문은 찾지 못함) | `0e80788` |
 | AI 초안 라우트(`/api/ai-draft`)가 요청을 막아도 HTTP 200을 돌려줌. 상태 코드로 판정하면 막지 않은 것으로 보일 수 있음(독립 검토 세션의 지적) | `ba9bce4`(`app/api/ai-draft/route.ts` 14행의 `reply`, 11-27 17:30) | 고치기 전 배포 판 `cd84347`에 비로그인·다른 출처로 보낸 요청이 `HTTP/1.1 200 OK`(원문 A5-4). 새 시험이 `Expected: 403` / `Received: 200`으로 실패(원문 A5-5, 이 시험만 먼저 커밋 `198e604`) | `38f52e5`. 고친 뒤 배포 판 `38f52e5`에서 같은 요청이 `HTTP/1.1 403 Forbidden`(00:53:42), auth·AI 화면 시험 8/8 통과 |
@@ -458,7 +459,7 @@ A6. Supabase MCP로 접근 설정을 바꾼 호출의 원문 · 62쪽
 | 문제 | 원인 | 원인 확인 |
 |---|---|---|
 | 크롬 시크릿 창 2개에 다른 계정으로 로그인하자, 한 창의 머리말에 다른 계정의 답안이 보임 | 크롬 시크릿 창끼리 로그인 쿠키를 함께 씀. 뒤에 로그인한 계정의 쿠키가 앞 창에도 쓰임 | 확인함: 그 창에서 F5를 누르니 뒤에 로그인한 계정(응시자1)으로 바뀜. DB 조회로 출제자1에게는 그 대회 응시가 없음(`막힘: 이 대회에 응시하지 않음`)을 확인함. 앱이 다른 계정의 데이터를 내준 것이 아니라 브라우저가 쿠키를 바꾼 것으로 판단함 |
-| Vercel 화면에서 Cron의 예약 실행(11-28 03:12)을 볼 수 없음 | Vercel 무료 요금제의 로그는 1시간까지만 고를 수 있고(「Last 12 hours」부터 「Upgrade to Pro」), Cron Jobs 화면은 Legacy라 실행 기록(Invocations)을 보여 주지 않음 | 확인함: 시간 범위 목록 화면([그림 31]). 대신 Supabase API 기록에서 `2026-11-27T18:12:20Z GET 200 …/qz_contests?select=id&limit=1`을 찾았고, 11-28 22:32에 손으로 실행했을 때 Vercel Logs(22:32:35, 200)와 Supabase 기록(22:32:36, 200)이 짝을 이루는 것을 봄([그림 32], [그림 33]) |
+| Vercel 화면에서 Cron의 예약 실행(11-28 03:12)을 볼 수 없음 | Vercel 무료 요금제[5]의 로그는 1시간까지만 고를 수 있고(「Last 12 hours」부터 「Upgrade to Pro」), Cron Jobs 화면은 Legacy라 실행 기록(Invocations)을 보여 주지 않음 | 확인함: 시간 범위 목록 화면([그림 31]). 대신 Supabase API 기록에서 `2026-11-27T18:12:20Z GET 200 …/qz_contests?select=id&limit=1`을 찾았고, 11-28 22:32에 손으로 실행했을 때 Vercel Logs(22:32:35, 200)와 Supabase 기록(22:32:36, 200)이 짝을 이루는 것을 봄([그림 32], [그림 33]) |
 | Supabase MCP의 `apply_migration`이 0005, 0009, 0010을 「declined」로 거절함 | `delete from`·`drop`이 든 SQL을 막는 것으로 추정 | 확인하지 못함. 작성자가 SQL Editor로 같은 파일을 실행해 적용함 |
 
 - 아래 [그림 29]~[그림 30] 참고
@@ -512,7 +513,15 @@ A6. Supabase MCP로 접근 설정을 바꾼 호출의 원문 · 62쪽
 
 ## A1. 참고 문헌
 
-[1] 신해웅, 「기말 과제 공고」, 데이터과학 미니프로젝트, 2026(저장소 `docs/공고/기말 과제 공고 261126.md`).\n[2] 신해웅, 「AI 에이전트로 개발팀 구성」(강의 노트 7장), 「MCP로 한계 넘어서기」(강의 노트 8장), 2026.\n[3] 강맹규 원저, 신해웅 편집, 「보고서 작성 지침」.\n[4] Supabase, 「Row Level Security」, 「Auth Hooks: Before User Created」, Supabase 문서.\n[5] Vercel, 「Cron Jobs」, Vercel 문서.
+[1] 신해웅, 「기말 과제 공고」, 데이터과학 미니프로젝트, 2026(저장소 `docs/공고/기말 과제 공고 261126.md`).
+
+[2] 신해웅, 「AI 에이전트로 개발팀 구성」(강의 노트 7장), 「MCP로 한계 넘어서기」(강의 노트 8장), 2026.
+
+[3] 강맹규 원저, 신해웅 편집, 「보고서 작성 지침」.
+
+[4] Supabase, 「Row Level Security」, 「Auth Hooks: Before User Created」, Supabase 문서.
+
+[5] Vercel, 「Cron Jobs」, Vercel 문서.
 
 ## A2. 대화 기록 목록
 - e-class에 내는 `2401296_대화기록.zip`에 들어 있는 세션
@@ -600,7 +609,7 @@ A6. Supabase MCP로 접근 설정을 바꾼 호출의 원문 · 62쪽
 
 *[그림 50] 점검 세션: qa-tester 보고 원문(펼침 3/3, 공고 3.1.1항 기본 기능 대응)*
 
-## A4. 사례 2~8의 도구 출력 원문
+## A4. 사례 2~9의 도구 출력 원문
 - 세션 「Supabase MCP 등록 확인」(이 세션)의 대화 기록에서 Bash 도구 호출의 명령과 출력을 글자 그대로 옮김(공고 3.3절 5번 나. 「명령과 그 출력을 고치지 않고 붙인 원문」)
 - 줄인 곳은 없음. 대화 기록 파일에서 도구 호출 번호로 찾아 뽑았음. 출력 맨 끝의 도구 안내 줄(「Shell cwd was reset …」)만 뺌
 - 시각은 대화 기록에 남은 도구 호출과 결과의 시각(한국 시각)임
@@ -832,6 +841,94 @@ exit=1
     Expected: 0
     Received: 1
   1 failed
+```
+
+### A4-10. 사례 9 ①: qa-tester 실행 중 첫 화면의 대회 수(27개)
+- 세션 「배포 앱 공고 2.6.11항 점검」, 도구 `mcp__playwright__browser_run_code_unsafe`, 호출 2026-11-28 00:23:20, 결과 2026-11-28 00:23:25
+- 출력에서 대회 항목(`"t":"[`로 시작)을 세면 6개
+
+입력(코드)
+
+```
+async (page) => {
+  const pages = page.context().pages().map(p => p.url());
+  await page.goto('https://fair-quiz-contest.vercel.app/', { waitUntil: 'networkidle' });
+  const hasLogout = await page.locator('[data-testid="logout"]').count();
+  const header = (await page.locator('header').innerText().catch(() => '')).slice(0, 300);
+  const links = await page.$$eval('[data-testid="contest-link"]', as => as.map(a => ({ t: a.textContent.trim(), h: a.getAttribute('href') })));
+  return { pages, url: page.url(), hasLogout, header, contestCount: links.length, first: links.slice(0, 6) };
+}
+```
+
+출력
+
+```
+### Result
+{"pages":["https://fair-quiz-contest.vercel.app/"],"url":"https://fair-quiz-contest.vercel.app/","hasLogout":1,"header":"공정한 퀴즈 대회\n응시자1(응시자)\n로그아웃","contestCount":27,"first":[{"t":"[시험] 나중에 만듦 1795792989506","h":"/contests/03a75404-b419-49c5-ae34-91aa32f6f494"},{"t":"[시험] 늦게 시작 1795792989506","h":"/contests/47dfe398-cbb8-4411-8612-4748721cde58"},{"t":"[시험] 개최 자료 1795792976073","h":"/contests/0d4a260c-810c-49b9-8847-3313c5930fc4"},{"t":"[시험] 목록 1795792965375","h":"/contests/31ab8d18-30a2-4119-b948-fa840c7e5365"},{"t":"[시험] KST 1795792958137","h":"/contests/c72a4710-d2ea-42a6-9b4c-9fc10239d7f5"},{"t":"[거절 확인] AI 한도 2026-11-27T15:20:54","h":"/contests/da6008fc-f9be-4410-b33f-ae74cecded5e"}]}
+### Ran Playwright code
+```js
+await (async (page) => {
+  const pages = page.context().pages().map(p => p.url());
+  await page.goto('https://fair-quiz-contest.vercel.app/', { waitUntil: 'networkidle' });
+  const hasLogout = await page.locator('[data-testid="logout"]').count();
+  const header = (await page.locator('header').innerText().catch(() => '')).slice(0, 300);
+  const links = await page.$$eval('[data-testid="contest-link"]', as => as.map(a => ({ t: a.textContent.trim(), h: a.getAttribute('href') })));
+  return { pages, url: page.url(), hasLogout, header, contestCount: links.length, first: links.slice(0, 6) };
+})(page);
+```
+### Page
+- Page URL: https://fair-quiz-contest.vercel.app/
+- Page Title: 공정한 퀴즈 대회
+```
+
+### A4-11. 사례 9 ①: 몇 분 뒤 대회 링크 목록(22개, qa-tester의 정리로 [시험] 대회가 사라짐)
+- 세션 「배포 앱 공고 2.6.11항 점검」, 도구 `mcp__playwright__browser_run_code_unsafe`, 호출 2026-11-28 00:23:31, 결과 2026-11-28 00:24:33
+- 출력에서 대회 항목(`"t":"[`로 시작)을 세면 22개
+
+입력(코드)
+
+```
+async (page) => {
+  await page.goto('https://fair-quiz-contest.vercel.app/', { waitUntil: 'networkidle' });
+  const links = await page.$$eval('[data-testid="contest-link"]', as => as.map(a => ({ t: a.textContent.trim(), h: a.getAttribute('href') })));
+  const out = [];
+  for (const l of links) {
+    await page.goto('https://fair-quiz-contest.vercel.app' + l.h, { waitUntil: 'networkidle' });
+    const ids = await page.$$eval('[data-testid]', es => [...new Set(es.map(e => e.getAttribute('data-testid')))]);
+    const txt = await page.locator('body').innerText();
+    const status = (txt.match(/상태\n([^\n]+)/) || [])[1];
+    const buttons = await page.$$eval('main a, main button', es => es.map(e => e.textContent.trim()).filter(Boolean));
+    out.push({ t: l.t, h: l.h, status, ids: ids.filter(i => !['build-sha','submitter','logout'].includes(i)), buttons });
+  }
+  return out;
+}
+```
+
+출력
+
+```
+### Result
+[{"t":"[거절 확인] AI 한도 2026-11-27T15:20:54","h":"/contests/da6008fc-f9be-4410-b33f-ae74cecded5e","status":"시작 전","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 시작 전 2026-11-27T15:20:54","h":"/contests/a02a81f8-b591-4870-bfa1-6fe79228c529","status":"시작 전","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 진행 2026-11-27T15:20:54","h":"/contests/16e06406-c6df-4cd5-9325-ade2f9fff6b4","status":"진행 중","ids":["leaderboard-link","my-answers-link"],"buttons":["순위표","내 답안 보기"]},{"t":"[시험] F5 이탈 확인 22:44","h":"/contests/2cce29a8-08b0-4198-85eb-43d7f30932cc","status":"종료(정답 공개됨)","ids":["leaderboard-link","my-answers-link"],"buttons":["순위표","내 답안 보기"]},{"t":"[거절 확인] AI 한도 2026-11-27T11:14:39","h":"/contests/34dc8a7d-6075-466d-a4a0-797e31a9a9bc","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 시작 전 2026-11-27T11:14:39","h":"/contests/7c9fdfc3-6b79-42af-a9a5-eb62fe37f7fe","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 진행 2026-11-27T11:14:39","h":"/contests/66a070c3-45fb-4bf4-945e-f01e9ab05cd0","status":"종료(정답 공개됨)","ids":["leaderboard-link","my-answers-link"],"buttons":["순위표","내 답안 보기"]},{"t":"[거절 확인] AI 한도 2026-11-27T10:02:43","h":"/contests/25ebc76f-5718-48c6-b85d-5607759fc173","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 시작 전 2026-11-27T10:02:43","h":"/contests/df9a70b1-8bcf-4fc3-969c-f639b4b50d1f","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 진행 2026-11-27T10:02:43","h":"/contests/49c8a245-e0d1-43b4-8d6c-f1dfc4079be8","status":"종료(정답 공개됨)","ids":["leaderboard-link","my-answers-link"],"buttons":["순위표","내 답안 보기"]},{"t":"[거절 확인] AI 한도 2026-11-27T09:32:27","h":"/contests/4fa369ab-c953-4451-947e-336039003dd5","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 시작 전 2026-11-27T09:32:27","h":"/contests/d29b0fdc-6b1c-445c-a728-98c6581b2686","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 진행 2026-11-27T09:32:27","h":"/contests/47d67170-6834-45f5-adc3-521466faa7e9","status":"종료(정답 공개됨)","ids":["leaderboard-link","my-answers-link"],"buttons":["순위표","내 답안 보기"]},{"t":"[거절 확인] AI 한도 2026-11-27T09:30:41","h":"/contests/ac561350-ba98-4a77-9dc6-950fe78d6bcc","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 시작 전 2026-11-27T09:30:41","h":"/contests/85a400ca-09ff-4ca1-b9b9-41e90cf1ff7a","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 진행 2026-11-27T09:30:41","h":"/contests/6779ebc5-64d0-45dc-adf3-ae2aa36c2ecd","status":"종료(정답 공개됨)","ids":["leaderboard-link","my-answers-link"],"buttons":["순위표","내 답안 보기"]},{"t":"[거절 확인] AI 한도 2026-11-27T09:24:08","h":"/contests/d8009c48-8910-41bd-a5ae-5b4d0fd97249","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 시작 전 2026-11-27T09:24:08","h":"/contests/691326d2-f9e5-4bc7-bb19-5b66fb62ad16","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 진행 2026-11-27T09:24:08","h":"/contests/c33f74ba-41a6-4273-9949-036010f2a7c6","status":"종료(정답 공개됨)","ids":["leaderboard-link","my-answers-link"],"buttons":["순위표","내 답안 보기"]},{"t":"[거절 확인] AI 한도 2026-11-27T08:59:04","h":"/contests/2092964d-ca14-4dfb-bfa0-83880ba33343","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 시작 전 2026-11-27T08:59:04","h":"/contests/7c151b29-bdde-417a-bf06-d79f08b60f43","status":"종료(정답 공개됨)","ids":["leaderboard-link","start-attempt"],"buttons":["순위표","응시 시작"]},{"t":"[거절 확인] 진행 2026-11-27T08:59:04","h":"/contests/ac4b1896-e5e7-4efb-aa6d-c1d3a36c4c8d","status":"종료(정답 공개됨)","ids":["leaderboard-link","my-answers-link"],"buttons":["순위표","내 답안 보기"]}]
+### Ran Playwright code
+```js
+await (async (page) => {
+  await page.goto('https://fair-quiz-contest.vercel.app/', { waitUntil: 'networkidle' });
+  const links = await page.$$eval('[data-testid="contest-link"]', as => as.map(a => ({ t: a.textContent.trim(), h: a.getAttribute('href') })));
+  const out = [];
+  for (const l of links) {
+    await page.goto('https://fair-quiz-contest.vercel.app' + l.h, { waitUntil: 'networkidle' });
+    const ids = await page.$$eval('[data-testid]', es => [...new Set(es.map(e => e.getAttribute('data-testid')))]);
+    const txt = await page.locator('body').innerText();
+    const status = (txt.match(/상태\n([^\n]+)/) || [])[1];
+    const buttons = await page.$$eval('main a, main button', es => es.map(e => e.textContent.trim()).filter(Boolean));
+    out.push({ t: l.t, h: l.h, status, ids: ids.filter(i => !['build-sha','submitter','logout'].includes(i)), buttons });
+  }
+  return out;
+})(page);
+```
+### Page
+- Page URL: https://fair-quiz-contest.vercel.app/contests/ac4b1896-e5e7-4efb-aa6d-c1d3a36c4c8d
+- Page Title: 공정한 퀴즈 대회
 ```
 
 ## A5. 스스로 막은 허점의 도구 출력 원문
