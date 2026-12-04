@@ -50,3 +50,6 @@ desktop.ini
 /.pnp
 .pnp.*
 *.pem
+
+# 주피터가 만드는 임시 폴더
+.ipynb_checkpoints/
