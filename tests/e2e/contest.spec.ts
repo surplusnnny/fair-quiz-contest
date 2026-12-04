@@ -1,7 +1,7 @@
 // 생성: 2026-11-27 14:47 KST
 // Task 7: 대회 개최(KST 시각 입력)와 첫 화면 대회 목록(공고 2.6.1, 2.6.3, 2.6.10)
 import { test, expect, type Page } from '@playwright/test';
-import { admin } from '../db/helpers';
+import { admin, graderId } from '../db/helpers';
 
 const titles: string[] = [];
 
@@ -137,4 +137,25 @@ test('player has no contest-new', async ({ page }) => {
   await loginAs(page, 'PLAYER1');
   await page.goto('/');
   await expect(page.getByTestId('contest-new')).toHaveCount(0);
+});
+
+test('home shows all 50 contests of every state on one page (notice 261204 item 2)', async ({ page }) => {
+  // 교수 공지(12/04) 2번: 시작 전, 진행 중, 끝난 대회를 모두 보이고, 50개여도 한 화면에 모두(쪽 나누기·더 보기·개수 제한 없음)
+  const setter = await graderId('setter1');
+  const stamp = Date.now();
+  const at = (min: number) => new Date(stamp + min * 60_000).toISOString();
+  const rows = Array.from({ length: 50 }, (_, i) => {
+    const kind = i % 3; // 0: 끝남, 1: 진행 중, 2: 시작 전
+    const start = kind === 0 ? -120 : kind === 1 ? -10 : 60 * 24;
+    return { setter_id: setter, title: `[시험] 목록 50 ${stamp} ${String(i).padStart(2, '0')}`, starts_at: at(start), ends_at: at(start + 60) };
+  });
+  titles.push(...rows.map((r) => r.title));
+  const { error } = await admin().from('qz_contests').insert(rows);
+  if (error) throw new Error(error.message);
+
+  await page.goto('/');
+  const texts = await page.getByTestId('contest-link').allInnerTexts();
+  const mine = texts.filter((t) => t.startsWith(`[시험] 목록 50 ${stamp} `));
+  expect(mine).toHaveLength(50);
+  await expect(page.getByRole('button', { name: /더 보기|다음/ })).toHaveCount(0);
 });

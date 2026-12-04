@@ -89,3 +89,28 @@ test('setter panel has attempts link and ai-draft button', async ({ page }) => {
   await expect(page.getByTestId('ai-draft')).toBeVisible();
   await expect(page.getByTestId('source-save')).toBeVisible();
 });
+
+test('each draft body text shares its card with exactly one question-approve (notice 261204 item 5)', async ({ page }) => {
+  // 교수 공지(12/04) 5번: 초안의 본문 글과 question-approve를 같은 카드 안에 두고, 그 카드에 다른 초안의 본문을 두지 않음.
+  // 본문은 입력 칸의 값이 아니라 글자로 보여야 함. 채점 프로그램처럼 data-qz 없이 본문 글자에서 카드를 찾음
+  await loginSetter1(page);
+  await newContest(page);
+  await page.getByTestId('source-text').fill(SOURCE);
+  const a = `첫째 초안 ${Date.now()}`;
+  const b = `둘째 초안 ${Date.now()}`;
+  for (const body of [a, b]) {
+    await fillQuestion(page, body);
+    await page.getByTestId('question-save').click();
+    await expect(page.getByTestId('result')).toHaveText(/^저장됨/);
+  }
+  const card = (body: string) =>
+    page.getByText(body, { exact: true }).locator('xpath=ancestor::*[.//*[@data-testid="question-approve"]][1]');
+  for (const [mine, other] of [[a, b], [b, a]]) {
+    await expect(page.getByText(mine, { exact: true })).toHaveCount(1);
+    await expect(card(mine).getByTestId('question-approve')).toHaveCount(1);
+    await expect(card(mine)).not.toContainText(other);
+  }
+  await card(a).getByTestId('question-approve').click();
+  await expect(page.getByTestId('result')).toHaveText(/^승인됨/);
+  await expect(card(b).getByTestId('question-approve')).toHaveCount(1);
+});

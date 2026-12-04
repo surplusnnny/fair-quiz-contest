@@ -117,6 +117,32 @@ test('late submit shows 지각', async ({ page }) => {
   await expect(page.getByTestId('result')).toHaveText(/^지각/);
 });
 
+test('after the time limit, re-entering still shows every question and an answer can be chosen and submitted (notice 261204 items 1, 3)', async ({ page }) => {
+  // 교수 공지(12/04) 1번: 제한 시간 뒤 응시 화면에 다시 들어와도 문항과 선택지가 남아 답을 고르고 제출할 수 있어야 함.
+  // 채점 프로그램은 300초가 지나고 15초쯤 뒤에 제출함. 3번: 문항 전체를 한 화면에, answer-choice는 그 문항의 attempt-question 안에
+  const id = await runningContest();
+  await loginPlayer1(page);
+  await page.goto(`/contests/${id}`);
+  await page.getByTestId('start-attempt').click();
+  await expect(page.getByTestId('attempt-question')).toHaveCount(5);
+  const { data } = await admin().from('qz_attempts').select('id').eq('contest_id', id).single();
+  await backdateAttempt(data!.id, 315);
+
+  // 다른 화면에 갔다가 응시 화면 주소로 다시 들어옴
+  await page.goto('/');
+  await page.goto(`/contests/${id}/attempt`);
+  const questions = page.getByTestId('attempt-question');
+  await expect(questions).toHaveCount(5);
+  for (let i = 0; i < 5; i++) await expect(questions.nth(i).getByTestId('answer-choice')).toHaveCount(4);
+  await expect(page.getByTestId('answer-choice')).toHaveCount(20);
+
+  const pick = questions.first().getByTestId('answer-choice').nth(1);
+  await pick.click();
+  await expect(pick).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('submit-answers').click();
+  await expect(page.getByTestId('result')).toHaveText(/^지각/);
+});
+
 test('choice shows as picked only after it is saved', async ({ page }) => {
   const id = await runningContest();
   await loginPlayer1(page);
