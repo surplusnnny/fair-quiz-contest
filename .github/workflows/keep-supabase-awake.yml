@@ -1,0 +1,35 @@
+# 생성: 2026-12-04 21:49 KST
+# Supabase 무료 프로젝트 일시정지 막기(채점 기간 12/15~16 대비)
+# - 12/04에 「7일 동안 활동이 충분하지 않다」는 경고 메일을 받음. Vercel Cron(하루 1번, /api/health)만으로는 부족했음
+# - Supabase 문서: 하루에 몇 번 정도의 사용자 DB 요청이면 보통 충분함
+# - 그래서 3시간마다 publishable 키로 공개 읽기 3번과 앱의 /api/health를 부름. 데이터를 바꾸지 않고, 커밋이나 배포를 만들지 않음
+# - DB가 응답하지 않으면 작업을 실패로 끝내 깃허브가 메일로 알려 주게 함
+name: keep-supabase-awake
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: DB 공개 읽기와 앱 상태 확인
+        env:
+          SUPABASE_URL: https://xoxlsfbwxznqpujmxesg.supabase.co
+          KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          fail=0
+          for q in 'qz_contests?select=id&limit=1' 'qz_contests?select=id,title&order=created_at.desc&limit=5' 'qz_contests?select=id,starts_at,ends_at&limit=3'; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' -H "apikey: $KEY" "$SUPABASE_URL/rest/v1/$q" || echo 000)
+            echo "$code $q"
+            [ "$code" = 200 ] || fail=1
+          done
+          code=$(curl -sS -o /dev/null -w '%{http_code}' https://fair-quiz-contest.vercel.app/api/health || echo 000)
+          echo "$code /api/health"
+          [ "$code" = 200 ] || fail=1
+          exit $fail
