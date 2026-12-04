@@ -67,3 +67,4 @@ npm run deny         # 거절 확인(publishable 키와 채점용 계정만 씀)
 - 채점용 계정은 `node scripts/seed-graders.mjs`로 만듭니다(비밀번호는 출력하지 않음).
 - DB 변경 가운데 `0005`, `0009`, `0010`은 Supabase MCP의 `apply_migration`이 거절해(`declined`) Supabase 대시보드의 SQL Editor로 같은 파일을 실행해 적용했습니다. 그래서 Supabase의 마이그레이션 기록에는 이 셋이 없습니다.
 - `/api/health`는 Vercel Cron이 매일 03:00(한국 시각)에 불러 DB가 일시정지되지 않게 합니다.
+- 하루 1번으로는 부족하다는 Supabase 경고 메일(12/04)을 받아, 깃허브 Actions(`.github/workflows/keep-supabase-awake.yml`)가 3시간마다 publishable 키로 공개 읽기 3번과 `/api/health`를 부르게 했습니다. 데이터를 바꾸지 않고 커밋이나 배포를 만들지 않습니다.
